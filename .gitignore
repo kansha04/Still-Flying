@@ -2,6 +2,7 @@
 .idea
 database.ini
 .DS_Store
+__pycache__/
 
 # Raw source data (download separately, see README)
 /FAA_data/

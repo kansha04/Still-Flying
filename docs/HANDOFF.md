@@ -1,0 +1,202 @@
+# Still Flying? — Agent Handoff
+
+Read this first, then work through **Next tasks**. Ask the human before doing anything listed under **Do not**.
+
+For exact file-by-file layout, verified table/column schemas, CSV formats, and SQL snippets, see [`REFERENCE.md`](REFERENCE.md).
+
+---
+
+## 1. What this project is
+
+**Still Flying?** is a personal portfolio web app (owner: Tino) that answers: for any aircraft type, do any airframes still exist, where are they, and who operates them?
+
+- Scope: a **curated list of 30–50 classic types** (DC-10, L-1011, 747 Classic, 727, MD-11, Concorde, etc.), done well. Not every type ever.
+- Rare types show an individual airframe list; common types show aggregates (counts, top operators, countries).
+- It is a portfolio piece, so an honest, visible data pipeline and clear confidence labels matter more than breadth.
+- Planned timeline: 6 weeks. Week 1 (setup, schema, raw data staged) is done. **We are in Week 2: data mapping & normalization — turning raw staged records into clean types, variants, and eventually airframes.**
+
+---
+
+## 2. Stack and environment (verified)
+
+| Layer | Planned | Actual right now |
+| --- | --- | --- |
+| Pipeline | Python 3.14 in `.venv`, pandas or Polars, psycopg, pytest | Python **3.14.2** in `.venv`; only **`psycopg2-binary==2.9.13`** is installed (no pandas/Polars/pytest yet) |
+| Database | Local Postgres `stillflying`, schema `public` (hosted Supabase/Neon planned) | Local Postgres `public` schema, connected via **`database.ini`** read by `config.py` (`.env` also exists, both gitignored) |
+| Web | Next.js (App Router) + TypeScript + Tailwind + Drizzle, in `/web` | `/web` is empty (not started) |
+| Scheduling | GitHub Actions nightly cron (Week 3) | Not started |
+| IDE | PyCharm; database browsed via Database Explorer | Confirmed (`.idea/` present) |
+
+**Secrets:** `database.ini` and `.env` are gitignored. Never print or commit connection strings or credentials.
+
+---
+
+## 3. Current repo & git state
+
+> Note: the repo root currently holds the Week 1 scripts and migrations directly — not under `/pipeline/sql/`. See [`REFERENCE.md`](REFERENCE.md) for the full tree.
+
+**Git status (as of handoff update):**
+- `main` is **up to date with `origin/main`** (`e4389ca`, `migrations/test script.sql` removed).
+- **Modified (uncommitted):**
+  - `aircraft_types.csv` — added `Boeing;727-100;B721` row alongside `Boeing;727-200;B722` (not yet re-seeded; DB still has only `B722`)
+  - `docs/DATA_NOTES.md` — added 727 FAA quirks + callout formatting edits
+  - `pipeline/mappings/type_map.csv` — **updated to 30 rows** with `role` column and all verified FAA + OpenSky DC-10/MD-10/KC-10 spellings
+- **Untracked drafts / docs:**
+  - `docs/HANDOFF.md`, `docs/REFERENCE.md`
+  - `queries/explore_727.sql` — cleaned 727 discovery queries (with fixed `manufacturer_name` and CTE counts)
+  - `pipeline/classify_727.py` — consolidated 727 classifier using the section 6 `[0-9A-Z]{2}` rules and `role` column
+  - `pipeline/mappings/distinct_727.csv` — 145 exported FAA `727-%` spellings (counts inflated from old query)
+
+---
+
+## 4. Database state (verified read-only)
+
+Schema `public`, 8 tables:
+
+| Table | Role | Live rows |
+| --- | --- | ---: |
+| `raw_faa_master` | Active US registrations (`MASTER.txt`, all `TEXT` + `loaded_at`) | 317,506 |
+| `raw_faa_dereg` | Deregistered US aircraft (`DEREG.txt`, all `TEXT` + `loaded_at`) | 383,553 |
+| `raw_faa_acftref` | FAA make/model lookup (`ACFTREF.txt`, all `TEXT` + `loaded_at`) | 94,113 |
+| `raw_opensky_aircraft` | OpenSky Aug 2025 snapshot (all `TEXT` + `loaded_at`) | 616,675 |
+| `aircraft_types` | Curated types table (seeded from `aircraft_types.csv` + 1 leftover test row) | **51** |
+| `operators` | Core table (empty) | 0 |
+| `airframes` | Core table (empty; note `operator_id` is currently `NOT NULL`) | 0 |
+| `status_events` | Core table (empty; note column typo **`occured_at`**) | 0 |
+
+**Verified gotchas in the DB:**
+- **`aircraft_types` has a leftover test row:** `id=1` is `('Skunk Works', 'X-59', ..., 'abc9f4')`. Rows `2–51` are the 50 types from `aircraft_types.csv`.
+- **`aircraft_types` has only `B722`:** `id=14` is still `('Boeing', '727-200', '727-200, -200 Advanced, -200F', 'B722')`. There is **no `B721` row yet**.
+- **Join pattern:** `MASTER` and `DEREG` both link to `ACFTREF` via `TRIM(mfr_mdl_code) = TRIM(code)`.
+- **OpenSky has both `icao24` and `modes` columns** (lowercase hex). FAA uses `mode_s_code_hex` (uppercase hex). Standardize to lowercase when joining.
+- **No `type_map` or `aircraft_variants` table exists yet.**
+
+Full column lists are in [`REFERENCE.md`](REFERENCE.md).
+
+---
+
+## 5. Matching approach (key design)
+
+Raw sources spell the same aircraft many ways, so we map spellings to curated types in a **hybrid** scheme:
+
+1. **Exact-string overrides** in `pipeline/mappings/type_map.csv` (oddballs like DC-10 rows).
+2. **Regex rules** per family for systematic names (Boeing customer codes: `727-121C`, `727-2S2F`).
+3. Anything unmatched goes into an **unmapped report** for human review.
+
+Normalize both sides before comparing: **uppercase, trim, collapse repeated spaces**.
+
+Target `pipeline/mappings/type_map.csv` header (adding `role`):
+
+```
+source,raw_mfr,raw_mdl,type_code,variant,role,notes
+```
+
+- `type_code` = ICAO type designator that must exist in `aircraft_types`. **The 727-100 is `B721` and the 727-200 is `B722`** — separate types, not one `B727`.
+- `variant` = clean display name (e.g. `727-100C`, `DC-10-30F`, `KC-10A`). One form per variant, used everywhere.
+- `role` = what the variant was built as: `passenger`, `freighter`, `convertible`, `combi`, `military`, `other`. Drives the UI variant filter. Freighters are treated as models of their own.
+
+**Boeing designation note** (verify any edge case against data): model number = series digit + two-character alphanumeric customer code + optional suffix (`C` convertible, `QC` quick change, `F` freighter). `F` or `C` can appear inside the customer code itself (e.g. `727-1F8`, `727-2F2`), which anchored patterns handle because they require exactly two code characters before the suffix.
+
+---
+
+## 6. Target rule set for the 727
+
+```python
+RULES = [
+    (r"^727-\d{2}$",           "B721", "727-100",   "passenger"),
+    (r"^727-\d{2}C$",          "B721", "727-100C",  "convertible"),
+    (r"^727-1[0-9A-Z]{2}$",    "B721", "727-100",   "passenger"),
+    (r"^727-1[0-9A-Z]{2}C$",   "B721", "727-100C",  "convertible"),
+    (r"^727-1[0-9A-Z]{2}QC$",  "B721", "727-100QC", "convertible"),
+    (r"^727-2[0-9A-Z]{2}$",    "B722", "727-200",   "passenger"),
+    (r"^727-2[0-9A-Z]{2}F$",   "B722", "727-200F",  "freighter"),
+]
+```
+
+Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
+- Consolidated `pipeline/classify_727.py` uses the target rules above: **2 unmatched** (`727-C`, `727-C3`).
+
+**Already checked in the DB for `727-C` and `727-C3`:**
+- Both exist in `raw_faa_acftref`: `('BOEING', '727-C', '1384022')` and `('BOEING', '727-C3', '1384023')`.
+- Both have **0 rows** in `raw_faa_master` and **0 rows** in `raw_faa_dereg`.
+- There is also one extra FAA spelling not in `distinct_727.csv`: **`('BOEING', '727')`** (didn't match `ILIKE '727-%'`).
+
+---
+
+## 7. Known issues (verified against files & DB)
+
+### `pipeline/mappings/type_map.csv` (30 rows: 28 DC-10/MD-10/KC-10, 2 Boeing 727)
+
+- **Done:** `role` column added (`source,raw_mfr,raw_mdl,type_code,variant,role,notes`); `(KDC-10)` and `MCDONNELL-DOUGLAS` mismatches fixed; missing FAA/OpenSky DC-10 rows added; trailing commas normalized; all 30 rows verified 100% against `raw_faa_acftref` and `raw_opensky_aircraft` with zero duplicate keys.
+- **Intentionally excluded false positives:** FAA/OpenSky `AIRCRAFT BUILDERS ASSOC LLC / DC10`, FAA `DASSAULT / AMD-100-C`, OpenSky `RMD 100 / SD (RMD 100)`.
+- Note: OpenSky casing varies (`Mcdonnell Douglas`, `Douglas`, `Mcdonnell-douglas`) — normalize in code rather than adding duplicate casing rows.
+
+### Other verified issues
+- **`distinct_727.csv` cross-join counts:** the old `test script.sql` query multiplied `in_master`/`indereg` counts whenever both tables had rows (e.g. `727-223` shows `837,837`). Re-export using [queries/explore_727.sql](file:///Users/tinomushayi/PycharmProjects/Still-Flying/queries/explore_727.sql) if you need exact counts.
+- **`aircraft_types.csv` quirks:** semicolon-delimited (`;`) while `type_map.csv` is comma-delimited (`,`); `Units Built` contains text like `More than 1,000` and `181 conversions`; `B721` row is added to CSV and needs re-seeding into Postgres (and decide whether to remove the `X-59` test row `id=1` in DB).
+
+---
+
+## 8. Next tasks (in order)
+
+1. ~~**Resolve git housekeeping:**~~ Done — pulled `origin/main`, unstaged `distinct_727`, moved cleaned queries to `queries/explore_727.sql`.
+2. ~~**Fix the DC-10 section** of `pipeline/mappings/type_map.csv`~~ Done — 30 rows (`role` added, typos/missing FAA & OpenSky DC-10 rows fixed, verified 100% against DB).
+3. **Finish the 727:**
+   - ~~Consolidate `type_rules.py` and `pipeline/classify_727.py` into one script/module using the section 6 rules.~~ Done.
+   - Rerun `pipeline/classify_727.py` against `distinct_727.csv` (and re-export via `queries/explore_727.sql` if you want exact counts).
+   - Confirm only `727-C` and `727-C3` are unmatched, and spot-check `727-1F8` / `727-2F2` come out as `passenger`.
+   - ~~Note in `docs/DATA_NOTES.md` that `727-C` and `727-C3` exist in `raw_faa_acftref` with 0 `MASTER`/0 `DEREG` rows, and decide how to handle `('BOEING', '727')`.~~ Done.
+4. **Update `aircraft_types`:** split `727` into separate `B721` and `B722` rows in `aircraft_types.csv` and the DB (and ask before deleting the leftover `X-59` row `id=1`).
+5. **Install `pytest` and add tests** in `pipeline/tests/`:
+   - every `type_code` in `type_map.csv` exists in `aircraft_types`
+   - no duplicate `(source, raw_mfr, raw_mdl)` keys
+   - every FAA mapping matches at least one `raw_faa_acftref` row
+   - frozen real strings, e.g. `classify("727-121C") == ("B721", "727-100C", "convertible")`, `classify("727-1F8") == ("B721", "727-100", "passenger")`, `classify("727-2F2") == ("B722", "727-200", "passenger")`
+6. **Loader:** load `pipeline/mappings/type_map.csv` into a `type_map` table, normalizing/trimming every field.
+7. **Unmapped-candidates query** per family (`ILIKE '%DC-10%'`, `'%DC10%'`, `'%DC 10%'`, `'%MD-10%'`, `'%KC-10%'`, `'%727%'`) showing spellings not yet mapped.
+8. **Repeat for the remaining hero types** (A310, VC10, MiG-21, L-1011, 747-200), then the rest of the curated list in batches of ~10. Work hero types end to end first.
+9. **Airframe builder:** combine FAA (`MASTER` + `DEREG`) and OpenSky into one record per airframe (key on manufacturer serial number, fall back to ICAO24 hex lowercase, then registration), extract operators (check `airframes.operator_id NOT NULL` first!), and make imports idempotent with `INSERT ... ON CONFLICT`.
+
+---
+
+## 9. Decisions already made
+
+- Load raw data first, clean later; staging tables stay separate from core tables.
+- Only map types in the curated list. Unmapped aircraft simply do not appear in the app.
+- Hybrid matching (exact overrides + regex rules + unmapped report).
+- Variant `role` is static (built as). Airframe **current use** (passenger, cargo, firefighting, stored, museum, scrapped) is a separate, estimated status computed in Week 3 from operator data, OpenSky last-seen, and manual curation. Never conflate the two.
+- **Role decisions for converted variants:** converted variants that carry their own variant name use the converted role (`MD-10-10F`/`MD-10-30F` → `freighter`; `KDC-10` → `military` alongside `KC-10A`; `DC-10-10CF`/`DC-10-30CF` → `convertible`). Original build lineage will live in `converted_from_variant_id` later.
+- Variants will become their own table (`aircraft_variants`: `type_id`, `name`, `role`, nullable `converted_from_variant_id`) once the CSV approach works. Not needed yet; do not add it without asking.
+- Registries lag reality (e.g. OpenSky still lists KC-10A with Air Mobility Command, though the USAF retired its KC-10s in 2024). Do not trust OpenSky operator fields alone for status.
+
+---
+
+## 10. Rules
+
+**Do:**
+- Keep changes small and runnable. Show diffs and run tests after each change.
+- Normalize strings (upper, trim, collapse spaces) on both sides of every join.
+- Record every quirk you find in `docs/DATA_NOTES.md`.
+- Mark uncertain facts as uncertain; do not present guesses as sourced.
+
+**Do not:**
+- Scrape airfleets, planespotters, ch-aviation, or ATDB (paywalled or no-scrape terms). ATDB may be asked for non-commercial access by the owner, but nothing from it goes in the app without permission.
+- Modify or delete the `raw_*` tables, or drop/recreate the database, without asking.
+- Display private individuals' names or addresses from the FAA registry. Show organizations only; private owners appear as, e.g., "Privately owned, Texas".
+- Commit `.env`, `database.ini`, or secrets.
+- Build the web app or `aircraft_variants` table before the matching pipeline works, unless asked.
+
+---
+
+## 11. Data sources and licensing
+
+- **FAA Releasable Aircraft Registry** (free bulk download): open foundation (`MASTER.txt`, `ACFTREF.txt`, `DEREG.txt`).
+- **OpenSky Network aircraft metadata** (free for non-commercial use; check current terms) and OpenSky API for last-seen (Week 3). Snapshot currently staged: `aircraft-database-complete-2025-08.csv`.
+- **Wikidata/Wikipedia** for type facts and museum survivors.
+- Add an attribution page for every source used.
+
+---
+
+## 12. Working style
+
+The owner is a student software engineer learning as they build: explain the *why* briefly, prefer simple solutions over clever ones, and avoid introducing many new concepts at once. Ask before large refactors.

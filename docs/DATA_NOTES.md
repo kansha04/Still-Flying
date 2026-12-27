@@ -5,6 +5,12 @@ In `raw_opensky_aircraft` the model is usually noted as `DC-10-XX`, for example,
 *Additional Quirk:* The `DC10` typecode in Opensky also heavily features upgraded or military variants like `MD-10-10F`, `MD-10-30F`, and the `KC-10A Extender`. In the FAA databases, there are only ~26 active DC-10 registrations but over 250 deregistered records.
 ## 2. Boeing 727
 In `raw_opensky_aircraft` the model is usually noted as `727-2XX`, where XX is a customer code suffix added by Boeing. For example, '727-225' is a 727-200 made for Eastern Airlines. Customer code is generally followed by a feature modifier such as 'RE'(re-engined) or 'W'(winglets). `typecode` also consistent as 'B722'. Missing quite a few `built` values.
+
+*Additional FAA quirks:*
+- Customer codes later shifted from 2 digits to 2 alphanumeric characters (e.g., `727-1A0`, `727-1F8`, `727-2F2`, `727-2S2F`), so regex rules must match `[0-9A-Z]{2}` on 3-character series models (`-1XX` / `-2XX`) while keeping `\d{2}` on the legacy 2-character short form (`727-XX`).
+- `727-C` (`1384022`) and `727-C3` (`1384023`) appear in `raw_faa_acftref` but have **0 rows** in both `raw_faa_master` and `raw_faa_dereg` (left unmapped).
+- Generic `('BOEING', '727')` (`1384001`) has 0 `MASTER` rows and **4 `DEREG` rows** (`N745EV`, `N797AJ`, `N7033U`, `N7035U`). Cross-checking OpenSky shows mixed series (e.g. serial `22609` is a `B722` `727 2X3F`), so `'727'` is left unmapped rather than guessing `B721` vs. `B722`.
+- That same 4-row check caught two key reconciliation hazards for airframe deduplication: N-numbers/ICAO24 hexes get reused after deregistration (`a96287` / `N7033U` later belongs to a Beechcraft `B300C`), and bare `serial_number` collides across manufacturers (`19283` also matches a glider `ASW 19 B`).
 ## 3. Airbus A310
 Manufacturer ICAO is mostly consistent. In `raw_opensky_aircraft` the model is usually noted as `A210-XXX`. For example, 'A310-304'. Sometimes there is an 'Airbus' prefix included and a feature modifier suffix including 'MRTT', '24, 04', 'ET' or 'F'. Missing quite a few `registered` values. `typecode` is generally consistent. 
 ## 4. Vickers VC10
@@ -24,7 +30,8 @@ In `raw_opensky_aircraft`, the 747-200 follows the same naming convention as the
 *   **Missing Built/Registration Dates (Opensky):** Missing data is a significant issue in Opensky. For example, across all records, `built` is blank in ~73% of rows, `registered` is blank in ~90%, and `reg_until` is blank in ~51%.
 *   **Missing Year of Mfr (FAA):** While much more complete, the FAA `raw_faa_master` table still has the `year_mfr` missing or blank in about 22% of its records.
 
-> [!note] ICAO24 Hex Addresses
+> [!note]
+ICAO24 Hex Addresses
 > In the `raw_opensky_aircraft` database these are found under the `icao24` columns and are always in lowercase (ex. a0bef1) however in the FAA databases these are found under the column `mode_s_code_hex` and are all in uppercase (ex. A0BEF1). This is likely a source-format convention. When doing PostgresQL JOINs will be best to standardize lowercase.
 
 ## Record Counts by Hero Type
@@ -41,5 +48,6 @@ Counts queried from `raw_opensky_aircraft` (by typecode), `raw_faa_master` (acti
 | Lockheed L-1011 TriStar | `L101`             |       7 |                   4 |       187 |
 | Boeing 747-200    | `B742`                     |      56 |                   7 |       238 |
 
-> [!note] Exceptions
-Vickers VC10 has no FAA records as these are UK-registered military aircraft. MiG-21 FAA counts use model name matching (`MIG 21%` / `MIG-21%`) across `raw_faa_acftref`.*
+> [!note] 
+Foreign Aircraft
+> Vickers VC10 has no FAA records as these are UK-registered military aircraft. MiG-21 FAA counts use model name matching (`MIG 21%` / `MIG-21%`) across `raw_faa_acftref`.*

@@ -1,26 +1,31 @@
-source,raw_mfr,raw_mdl,type_code,variant,notes
-faa,MCDONNELL DOUGLAS,DC-10-10,DC10,DC-10-10,standard domestic version
-faa,MCDONNELL-DOUGLAS,DC-10-10F,DC10,DC-10-10F,freighter
-opensky,MCDONNELL DOUGLAS,DC-10-30,DC10,DC-10-30
-faa,DOUGLAS,DC-10-40,DC10,DC-10-40,similar to -30 but different engines
-opensky,DOUGLAS,DC-10-40,DC10,DC-10-40
-faa,DOUGLAS,DC-10-40F,DC10,DC-10-40F,freighter
-faa,MCDONNELL-DOUGLAS,DC-10-30,DC10,DC-10-30,intercontinental version
-faa,DOUGLAS,DC-10-30F,DC10,DC-10-30F,freighter
-faa,MCDONNELL DOUGLAS,DC-10-30F,DC10,DC-10-30F,freighter
-opensky,MCDONNELL DOUGLAS,DC-10-30 /F,DC10,DC-10-30F,freighter
-opensky,DOUGLAS,DC-10 30F,DC10,DC-10-30F,freighter
-faa,MCDONNELL DOUGLAS CORP,DC-10-30F (KDC10),DC10,KDC-10,converted second-hand commercial airliners modified into tankers
-opensky,DOUGLAS,DC-10 KDC-10,DC10,KDC-10,RNLAF
-opensky,DOUGLAS,DOUGLAS DC-10 KDC-10,DC10,KDC-10,RNLAF
-faa,MCDONNELL DOUGLAS,DC-10-30CF,DC10,DC-10-30CF,dual purpose (freighter + passengers)
-faa,MCDONNELL DOUGLAS,DC-10-15,DC10,DC-10-15,designed for extreme airport conditions
-faa,DOUGLAS,DC-10-10CF,DC10,DC-10-10CF,similar to -30CF but execution was scaled down
-faa,MCDONNELL DOUGLAS CORP,DC-10-20,DC10,DC-10-20,the exact same plane as the -40
-opensky,MCDONNELL DOUGLAS,MD-10-10F,DC10,MD-10-10F,modernized upgrade of the DC10 airframe + freighter
-faa,MCDONNELL DOUGLAS,MD-10-10F,DC10,MD-10-10F
-opensky,MCDONNELL DOUGLAS,MD-10-30F,DC10,MD-10-30F,better engines and more higher freight capacity over the -10 variant
-opensky,MCDONNELL DOUGLAS,KC-10A Extender,DC10,KC-10A,Air tanker built for the US military
-opensky,DOUGLAS,DOUGLAS KC-10A Extender,DC10,KC-10A,
-faa,BOEING,727-100,B721,727-100
-faa,BOEING,727-100C,B721,727-100C,dual purpose (freighter + passengers)
+source,raw_mfr,raw_mdl,type_code,variant,role,notes
+faa,DOUGLAS,DC-10-10CF,DC10,DC-10-10CF,convertible,similar to -30CF but execution was scaled down
+faa,DOUGLAS,DC-10-30F,DC10,DC-10-30F,freighter,freighter
+faa,DOUGLAS,DC-10-40,DC10,DC-10-40,passenger,similar to -30 but different engines
+faa,DOUGLAS,DC-10-40F,DC10,DC-10-40F,freighter,freighter
+faa,MCDONNELL DOUGLAS,DC-10-10,DC10,DC-10-10,passenger,standard domestic version
+faa,MCDONNELL DOUGLAS,DC-10-15,DC10,DC-10-15,passenger,designed for extreme airport conditions
+faa,MCDONNELL DOUGLAS,DC-10-30CF,DC10,DC-10-30CF,convertible,dual purpose (freighter + passengers)
+faa,MCDONNELL DOUGLAS,DC-10-30F,DC10,DC-10-30F,freighter,freighter
+faa,MCDONNELL DOUGLAS,MD-10-10F,DC10,MD-10-10F,freighter,modernized upgrade of the DC-10 airframe + freighter
+faa,MCDONNELL DOUGLAS,MD-10-30F,DC10,MD-10-30F,freighter,modernized upgrade of the DC-10-30 airframe + freighter
+faa,MCDONNELL DOUGLAS CORP,DC-10-20,DC10,DC-10-20,passenger,the exact same plane as the -40
+faa,MCDONNELL DOUGLAS CORP,DC-10-30F (KDC-10),DC10,KDC-10,military,converted civilian DC-10-30CF modified into tanker
+faa,MCDONNELL-DOUGLAS,DC-10-10F,DC10,DC-10-10F,freighter,freighter
+faa,MCDONNELL-DOUGLAS,DC-10-30,DC10,DC-10-30,passenger,intercontinental version
+opensky,DOUGLAS,DC-10 30F,DC10,DC-10-30F,freighter,freighter
+opensky,DOUGLAS,DC-10 40I,DC10,DC-10-40I,passenger,intercontinental -40 variant
+opensky,DOUGLAS,DC-10 KDC-10,DC10,KDC-10,military,RNLAF
+opensky,DOUGLAS,DC-10-40,DC10,DC-10-40,passenger,
+opensky,DOUGLAS,DC-10-40F,DC10,DC-10-40F,freighter,freighter
+opensky,DOUGLAS,DOUGLAS DC-10 KDC-10,DC10,KDC-10,military,RNLAF
+opensky,DOUGLAS,DOUGLAS KC-10A EXTENDER,DC10,KC-10A,military,Air tanker built for the US military
+opensky,MCDONNELL DOUGLAS,DC-10-30 /F,DC10,DC-10-30F,freighter,freighter
+opensky,MCDONNELL DOUGLAS,DC-10-30F,DC10,DC-10-30F,freighter,freighter
+opensky,MCDONNELL DOUGLAS,KC-10A EXTENDER,DC10,KC-10A,military,Air tanker built for the US military
+opensky,MCDONNELL DOUGLAS,MD-10-10F,DC10,MD-10-10F,freighter,modernized upgrade of the DC-10 airframe + freighter
+opensky,MCDONNELL DOUGLAS,MD-10-30F,DC10,MD-10-30F,freighter,better engines and higher freight capacity over the -10 variant
+opensky,MCDONNELL DOUGLAS CORP,DC-10-30F (KDC-10),DC10,KDC-10,military,converted civilian DC-10-30CF modified into tanker
+opensky,MCDONNELL-DOUGLAS,DC-10-30,DC10,DC-10-30,passenger,intercontinental version
+faa,BOEING,727-100,B721,727-100,passenger,
+faa,BOEING,727-100C,B721,727-100C,convertible,dual purpose (freighter + passengers)
