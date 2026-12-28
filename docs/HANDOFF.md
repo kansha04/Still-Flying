@@ -65,8 +65,8 @@ Schema `public`, 8 tables:
 | `status_events` | Core table (empty; note column typo **`occured_at`**) | 0 |
 
 **Verified gotchas in the DB:**
-- **`aircraft_types` has a leftover test row:** `id=1` is `('Skunk Works', 'X-59', ..., 'abc9f4')`. Rows `2–51` are the 50 types from `aircraft_types.csv`.
-- **`aircraft_types` has only `B722`:** `id=14` is still `('Boeing', '727-200', '727-200, -200 Advanced, -200F', 'B722')`. There is **no `B721` row yet**.
+- **`aircraft_types`:** **52** rows (`B721` at `id=64` and `B742` added from `aircraft_types.csv`; the leftover `X-59` test row `id=1` has been removed).
+- **`type_map`:** created and loaded with **110** rows via `migrations/type_map.sql` and `pipeline/load_type_map.py`.
 - **Join pattern:** `MASTER` and `DEREG` both link to `ACFTREF` via `TRIM(mfr_mdl_code) = TRIM(code)`.
 - **OpenSky has both `icao24` and `modes` columns** (lowercase hex). FAA uses `mode_s_code_hex` (uppercase hex). Standardize to lowercase when joining.
 - **No `type_map` or `aircraft_variants` table exists yet.**
@@ -147,14 +147,10 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
    - Confirm only `727-C` and `727-C3` are unmatched, and spot-check `727-1F8` / `727-2F2` come out as `passenger`.
    - ~~Note in `docs/DATA_NOTES.md` that `727-C` and `727-C3` exist in `raw_faa_acftref` with 0 `MASTER`/0 `DEREG` rows, and decide how to handle `('BOEING', '727')`.~~ Done.
 4. **Update `aircraft_types`:** split `727` into separate `B721` and `B722` rows in `aircraft_types.csv` and the DB (and ask before deleting the leftover `X-59` row `id=1`).
-5. **Install `pytest` and add tests** in `pipeline/tests/`:
-   - every `type_code` in `type_map.csv` exists in `aircraft_types`
-   - no duplicate `(source, raw_mfr, raw_mdl)` keys
-   - every FAA mapping matches at least one `raw_faa_acftref` row
-   - frozen real strings, e.g. `classify("727-121C") == ("B721", "727-100C", "convertible")`, `classify("727-1F8") == ("B721", "727-100", "passenger")`, `classify("727-2F2") == ("B722", "727-200", "passenger")`
-6. **Loader:** load `pipeline/mappings/type_map.csv` into a `type_map` table, normalizing/trimming every field.
-7. **Unmapped-candidates query** per family (`ILIKE '%DC-10%'`, `'%DC10%'`, `'%DC 10%'`, `'%MD-10%'`, `'%KC-10%'`, `'%727%'`) showing spellings not yet mapped.
-8. **Repeat for the remaining hero types** (A310, VC10, MiG-21, L-1011, 747-200), then the rest of the curated list in batches of ~10. Work hero types end to end first.
+- ~~**Install `pytest` and add tests**~~ Done — `pytest==9.2.0` in `requirements.txt`; 34/34 passing in `pipeline/tests/test_mappings.py` (covers `type_map.csv`, Postgres sync, `classify_727`, and `classify_747`).
+6. ~~**Loader:**~~ Done — `migrations/type_map.sql` + `pipeline/load_type_map.py` (loaded 110 rows).
+7. ~~**Unmapped-candidates query**~~ Done — `queries/unmapped_candidates.sql` (covers all 7 hero families; uses `manufacturer_name` for OpenSky and avoids `%A 310%` matching Cessna 310).
+8. ~~**Map the remaining hero types**~~ Done — all 7 hero types covered: DC-10, VC10, L-1011, MiG-21, and A310 mapped in `type_map.csv` (0 real unmapped spellings left); 727 covered by `pipeline/classify_727.py`; 747-200 covered by `pipeline/classify_747.py` (78/78 FAA, 37/38 OpenSky — only blank `('', '')` left) plus `E-4B`/`VC-25A` overrides. Next: map the rest of the curated list in batches of ~10, and build the airframe/operator transform pipeline (`pipeline/`).
 9. **Airframe builder:** combine FAA (`MASTER` + `DEREG`) and OpenSky into one record per airframe (key on manufacturer serial number, fall back to ICAO24 hex lowercase, then registration), extract operators (check `airframes.operator_id NOT NULL` first!), and make imports idempotent with `INSERT ... ON CONFLICT`.
 
 ---

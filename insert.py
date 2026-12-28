@@ -18,11 +18,8 @@ def insert_aircraft_type(manufacturer, model, variant, icao_type_code, conn=None
         except (Exception, psycopg2.DatabaseError) as error:
             print(error)
     else:
-        # Use the provided connection and cursor
-        try:
-            with conn.cursor() as cur:
-                cur.execute(sql, (manufacturer, model, variant, icao_type_code))
-        except (Exception, psycopg2.DatabaseError) as error:
-            print(error)
+        # Use the provided connection; let exceptions propagate so the caller can roll back
+        with conn.cursor() as cur:
+            cur.execute(sql, (manufacturer, model, variant, icao_type_code))
 
 

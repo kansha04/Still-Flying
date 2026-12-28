@@ -12,19 +12,19 @@ In `raw_opensky_aircraft` the model is usually noted as `727-2XX`, where XX is a
 - Generic `('BOEING', '727')` (`1384001`) has 0 `MASTER` rows and **4 `DEREG` rows** (`N745EV`, `N797AJ`, `N7033U`, `N7035U`). Cross-checking OpenSky shows mixed series (e.g. serial `22609` is a `B722` `727 2X3F`), so `'727'` is left unmapped rather than guessing `B721` vs. `B722`.
 - That same 4-row check caught two key reconciliation hazards for airframe deduplication: N-numbers/ICAO24 hexes get reused after deregistration (`a96287` / `N7033U` later belongs to a Beechcraft `B300C`), and bare `serial_number` collides across manufacturers (`19283` also matches a glider `ASW 19 B`).
 ## 3. Airbus A310
-Manufacturer ICAO is mostly consistent. In `raw_opensky_aircraft` the model is usually noted as `A210-XXX`. For example, 'A310-304'. Sometimes there is an 'Airbus' prefix included and a feature modifier suffix including 'MRTT', '24, 04', 'ET' or 'F'. Missing quite a few `registered` values. `typecode` is generally consistent. 
+Manufacturer ICAO is mostly consistent. In `raw_opensky_aircraft` the model is usually noted as `A310-XXX` or `A310 XXX` (e.g. `A310-304`, `A310 304`), sometimes with an `AIRBUS` prefix, `(AIRBUS)` suffix, or modifiers like `MRTT`, `ET`, or `F`. Military tanker conversions also appear as `CC-150 304/MRTT`. Missing quite a few `registered` values. *Data-quality quirks:* OpenSky contains 1 false positive (`DIAMOND AIRCRAFT INDUSTRIES GMBH / DA 62 (DIAMOND)`) mistagged with `typecode = A310`, 2 real `AIRBUS INDUSTRIE / A310-308 (AIRBUS)` rows mistagged with `B350` and `CL60`, and 14 rows with blank manufacturer and model under `typecode = A310`.
 ## 4. Vickers VC10
-Only 4 found in the `raw_opensky_aircraft` dataset. Manufacturer ICAO is not listed in any database, only reference to mfr (manufacturer) is the name; `Vickers-armstrongs (actf) Ltd`. In `raw_opensky_aircraft` the model is usually noted as `VC10 K3` with only one exception being `VC10 TYPE 1151`. Registration is filled along with its `reg_until` (ex. `2029-01-31`) field which also appears in the `raw_faa_master` as `expiration_date` (ex. `20290131`)table however I think I prefer. Serial numbers also match across tables.
+Only 4 found in `raw_opensky_aircraft`, and the same 4 appear as active US registrations in `raw_faa_master` (all registered to `AEROVISION LLC`: `N147ZA`, `N148ZA`, `N150ZA`, `N241ZD`). Manufacturer ICAO is not listed in any database; the manufacturer name appears as `VICKERS-ARMSTRONGS (ACFT) LTD` or `VICKERS-ARMSTRONGS LTD`. The model is usually noted as `VC10 K3` with one exception being `VC10 TYPE 1151`. Registration is filled along with `reg_until` (ex. `2029-01-31`), which corresponds to `expiration_date` (ex. `20290131`) in `raw_faa_master`. Serial numbers also match across tables.
 ## 5. Mikoyan Gurevich MIG-21
 Around 29 examples found in `raw_opensky_aircraft`. Mfr ICAO is consistent (`MIKOYAN`) as well as mfr name. The `model` has a few variants which are identified using feature identifiers like the other planes mentioned above. Examples include, `MIG-21 UM`, `MIG-21R` or `MiG-21 MF-75`. `registration` or in the `raw_faa_master` table's `n_number` is also very consistent adn matches. 
 
 
 
 ## 6. Lockheed L-1011 TriStar
-Very sparse in the active databases. In `raw_opensky_aircraft`, there are only about 11 records mentioning L-1011 or TriStar (and only 7 under the `L101` typecode, with 100% of them missing the `built` field). The model formatting is usually `L-1011-XXX` (e.g., `L-1011-385-1`). In `raw_faa_master` there are only 4 active registrations, but significantly more (187) appear in the `raw_faa_dereg` deregistered table.
+Very sparse in the active databases. In `raw_opensky_aircraft`, there are only about 11 records mentioning L-1011 or TriStar (and only 7 under the `L101` typecode, with 100% of them missing the `built` field). The model formatting is usually `L-1011-XXX` (e.g., `L-1011-385-1`). In `raw_faa_master` there are only 4 active registrations, but significantly more (187) appear in the `raw_faa_dereg` deregistered table. *False positive:* `BASTROP AIRCRAFT INC / TRISTAR DBL 1000` (1 dereg row) matches `ILIKE '%TRISTAR%'` but is not an L-1011.
 
 ## 7. Boeing 747-200
-In `raw_opensky_aircraft`, the 747-200 follows the same naming convention as the 727, using a Boeing customer code suffix as `747-2XX` (e.g., `747-251F`, `747-230F`, `747-281B`). Opensky models sometimes use a space instead of a hyphen (`747 251B`). The typecode is typically `B742`, which also notably covers military variants like the `E-4B` and `VC-25A` (Air Force One) and 16 records have a completely blank model string. In the FAA `raw_faa_master` table, there are only 5 active registrations, compared to 226 in `raw_faa_dereg`. 
+In `raw_opensky_aircraft`, the 747-200 follows the same naming convention as the 727, using a Boeing customer code suffix as `747-2XX` (e.g., `747-251F`, `747-230F`, `747-281B`). Opensky models sometimes use a space instead of a hyphen (`747 251B`), add a `BOEING ` prefix or `(BOEING)` suffix, or append freighter/combi tags like `BF`, `SF`, `B(SF)`, or `SCD`. The typecode is typically `B742`, which also notably covers military variants like the `E-4B` and `VC-25A` (Air Force One), and 16 records have a completely blank model string. In FAA `raw_faa_acftref`, `747-243B` appears under two distinct codes (`1384830` and `1384861`), and `B-747-200F` uses a leading `B-`. `B742` was initially missing from `aircraft_types.csv` and has now been added. In the FAA `raw_faa_master` table, there are only 5 active registrations, compared to 226 in `raw_faa_dereg`.
 
 ## General Data Quirks & Missing Fields
 *   **Missing Built/Registration Dates (Opensky):** Missing data is a significant issue in Opensky. For example, across all records, `built` is blank in ~73% of rows, `registered` is blank in ~90%, and `reg_until` is blank in ~51%.
@@ -43,11 +43,11 @@ Counts queried from `raw_opensky_aircraft` (by typecode), `raw_faa_master` (acti
 | McDonnell Douglas DC-10   | `DC10`              |     149 |                  26 |       258 |
 | Boeing 727        | `B722`                     |     109 |                  37 |     1,571 |
 | Airbus A310       | `A310`                     |     103 |                   4 |       109 |
-| Vickers VC10      | model ILIKE `VC10%`        |       4 |                   0 |         0 |
+| Vickers VC10      | model ILIKE `VC10%`        |       4 |                   4 |         0 |
 | Mikoyan MiG-21    | `MG21`                     |      29 |                  23 |        21 |
 | Lockheed L-1011 TriStar | `L101`             |       7 |                   4 |       187 |
 | Boeing 747-200    | `B742`                     |      56 |                   7 |       238 |
 
 > [!note] 
 Foreign Aircraft
-> Vickers VC10 has no FAA records as these are UK-registered military aircraft. MiG-21 FAA counts use model name matching (`MIG 21%` / `MIG-21%`) across `raw_faa_acftref`.*
+> Vickers VC10 was previously noted as having 0 FAA records, but `raw_faa_master` actually contains all 4 airframes under `AEROVISION LLC` (`N147ZA`, `N148ZA`, `N150ZA`, `N241ZD`). MiG-21 FAA counts use model name matching (`MIG 21%` / `MIG-21%`) across `raw_faa_acftref`.*

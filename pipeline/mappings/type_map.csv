@@ -29,3 +29,83 @@ opensky,MCDONNELL DOUGLAS CORP,DC-10-30F (KDC-10),DC10,KDC-10,military,converted
 opensky,MCDONNELL-DOUGLAS,DC-10-30,DC10,DC-10-30,passenger,intercontinental version
 faa,BOEING,727-100,B721,727-100,passenger,
 faa,BOEING,727-100C,B721,727-100C,convertible,dual purpose (freighter + passengers)
+faa,VICKERS-ARMSTRONGS (ACFT) LTD,VC10 K3,VC10,VC10 K.3,military,ex-RAF tanker
+faa,VICKERS-ARMSTRONGS (ACFT) LTD,VC10 TYPE 1151,VC10,VC10 Type 1151,military,Type 1151 (Super VC10 airframe)
+faa,VICKERS-ARMSTRONGS LTD,VC10 K3,VC10,VC10 K.3,military,ex-RAF tanker
+opensky,VICKERS-ARMSTRONGS (ACFT) LTD,VC10 K3,VC10,VC10 K.3,military,ex-RAF tanker
+opensky,VICKERS-ARMSTRONGS (ACFT) LTD,VC10 TYPE 1151,VC10,VC10 Type 1151,military,Type 1151 (Super VC10 airframe)
+opensky,VICKERS-ARMSTRONGS LTD,VC10 K3,VC10,VC10 K.3,military,ex-RAF tanker
+faa,LOCKHEED,L-1011-385-1,L101,L-1011-1,passenger,
+faa,LOCKHEED,L-1011-385-1-14,L101,L-1011-100,passenger,
+faa,LOCKHEED,L-1011-385-1-15,L101,L-1011-200,passenger,
+faa,LOCKHEED,L-1011-385-3,L101,L-1011-500,passenger,
+opensky,LOCKHEED,L-1011-385-1,L101,L-1011-1,passenger,
+opensky,LOCKHEED,L-1011-385-1-15,L101,L-1011-200,passenger,
+opensky,LOCKHEED,L-1011-385-3,L101,L-1011-500,passenger,
+faa,CAMELOT AVIATION LLC,MIG 21 PF,MG21,MiG-21PF,military,
+faa,CAMELOT AVIATION LLC,MIG-21UM,MG21,MiG-21UM,military,two-seat trainer
+faa,MIKOYAN GUREVICH,MIG 21,MG21,MiG-21,military,
+faa,MIKOYAN GUREVICH,MIG 21 PF,MG21,MiG-21PF,military,
+faa,MIKOYAN GUREVICH,MIG 21 UM,MG21,MiG-21UM,military,two-seat trainer
+faa,MIKOYAN GUREVICH,MIG 21 US,MG21,MiG-21US,military,two-seat trainer
+faa,MIKOYAN GUREVICH,MIG 21 UT,MG21,MiG-21UT,military,two-seat trainer
+faa,MIKOYAN GUREVICH,MIG 21MF,MG21,MiG-21MF,military,
+faa,MIKOYAN GUREVICH,MIG-21F,MG21,MiG-21F,military,
+faa,MIKOYAN GUREVICH,MIG-21R,MG21,MiG-21R,military,reconnaissance variant
+faa,STATE AIRCRAFT FACTORY,F-7 MIG-21,MG21,F-7,military,Chinese license-built MiG-21 derivative
+opensky,MIKOYAN GUREVICH,MIG 21,MG21,MiG-21,military,
+opensky,MIKOYAN GUREVICH,MIG 21 PF,MG21,MiG-21PF,military,
+opensky,MIKOYAN GUREVICH,MIG 21 UM,MG21,MiG-21UM,military,two-seat trainer
+opensky,MIKOYAN GUREVICH,MIG 21MF,MG21,MiG-21MF,military,
+opensky,MIKOYAN GUREVICH,MIG-21 MF-75,MG21,MiG-21MF-75,military,
+opensky,MIKOYAN GUREVICH,MIG-21 PF,MG21,MiG-21PF,military,
+opensky,MIKOYAN GUREVICH,MIG-21 PFM,MG21,MiG-21PFM,military,
+opensky,MIKOYAN GUREVICH,MIG-21 UM,MG21,MiG-21UM,military,two-seat trainer
+opensky,MIKOYAN GUREVICH,MIG-21 US,MG21,MiG-21US,military,two-seat trainer
+opensky,MIKOYAN GUREVICH,MIG-21F,MG21,MiG-21F,military,
+opensky,MIKOYAN GUREVICH,MIG-21R,MG21,MiG-21R,military,reconnaissance variant
+faa,AIRBUS,A310,A310,A310,passenger,generic A310 entry
+faa,AIRBUS,A310-203,A310,A310-203,passenger,
+faa,AIRBUS,A310-300,A310,A310-300,passenger,
+faa,AIRBUS,A310-304,A310,A310-304,passenger,
+faa,AIRBUS,A310-322,A310,A310-322,passenger,
+faa,AIRBUS,A310-324,A310,A310-324,passenger,
+faa,AIRBUS INDUSTRIE,A310-203,A310,A310-203,passenger,
+faa,AIRBUS INDUSTRIE,A310-222,A310,A310-222,passenger,
+faa,AIRBUS INDUSTRIE,A310-300,A310,A310-300,passenger,
+faa,AIRBUS INDUSTRIE,A310-304,A310,A310-304,passenger,
+faa,AIRBUS INDUSTRIE,A310-324,A310,A310-324,passenger,
+faa,AIRBUS INDUSTRIE,A310-325,A310,A310-325,passenger,
+faa,AIRBUS S A S,A310-308,A310,A310-308,passenger,
+opensky,,AIRBUS A310-304,A310,A310-304,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A310-324,A310,A310-324,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A310-325,A310,A310-325,passenger,blank manufacturer_name in OpenSky
+opensky,AIRBUS,A-310-203,A310,A310-203,passenger,
+opensky,AIRBUS,A310 304,A310,A310-304,passenger,
+opensky,AIRBUS,A310 304F,A310,A310-304F,freighter,freighter
+opensky,AIRBUS,A310 308,A310,A310-308,passenger,
+opensky,AIRBUS,A310 308F,A310,A310-308F,freighter,freighter
+opensky,AIRBUS,A310 324,A310,A310-324,passenger,
+opensky,AIRBUS,A310 324ET,A310,A310-324ET,passenger,
+opensky,AIRBUS,A310 325,A310,A310-325,passenger,
+opensky,AIRBUS,A310-203,A310,A310-203,passenger,
+opensky,AIRBUS,A310-304,A310,A310-304,passenger,
+opensky,AIRBUS,A310-304 (AIRBUS),A310,A310-304,passenger,
+opensky,AIRBUS,A310-324,A310,A310-324,passenger,
+opensky,AIRBUS,AIRBUS A310 304,A310,A310-304,passenger,
+opensky,AIRBUS,AIRBUS A310 304 MRTT,A310,A310-304 MRTT,military,multi-role tanker transport
+opensky,AIRBUS,AIRBUS A310 304F,A310,A310-304F,freighter,freighter
+opensky,AIRBUS,AIRBUS A310 304MRTT,A310,A310-304 MRTT,military,multi-role tanker transport
+opensky,AIRBUS,AIRBUS A310 308,A310,A310-308,passenger,
+opensky,AIRBUS,AIRBUS A310 325,A310,A310-325,passenger,
+opensky,AIRBUS,AIRBUS A310-304,A310,A310-304,passenger,
+opensky,AIRBUS,AIRBUS A310-304MRTT,A310,A310-304 MRTT,military,multi-role tanker transport
+opensky,AIRBUS,CC-150 304/MRTT,A310,CC-150,military,RCAF CC-150 Polaris (A310-304)
+opensky,AIRBUS INDUSTRIE,A310-203,A310,A310-203,passenger,
+opensky,AIRBUS INDUSTRIE,A310-222,A310,A310-222,passenger,
+opensky,AIRBUS INDUSTRIE,A310-304,A310,A310-304,passenger,
+opensky,AIRBUS INDUSTRIE,A310-304 (AIRBUS),A310,A310-304,passenger,
+opensky,AIRBUS INDUSTRIE,A310-308 (AIRBUS),A310,A310-308,passenger,
+opensky,AIRBUS INDUSTRIE,A310-324,A310,A310-324,passenger,
+opensky,BOEING,E-4B,B742,E-4B,military,USAF airborne command post (747-200B derivative)
+opensky,BOEING,VC-25A,B742,VC-25A,military,USAF presidential transport (747-200B derivative)
