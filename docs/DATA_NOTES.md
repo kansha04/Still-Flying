@@ -16,7 +16,7 @@ Manufacturer ICAO is mostly consistent. In `raw_opensky_aircraft` the model is u
 ## 4. Vickers VC10
 Only 4 found in `raw_opensky_aircraft`, and the same 4 appear as active US registrations in `raw_faa_master` (all registered to `AEROVISION LLC`: `N147ZA`, `N148ZA`, `N150ZA`, `N241ZD`). Manufacturer ICAO is not listed in any database; the manufacturer name appears as `VICKERS-ARMSTRONGS (ACFT) LTD` or `VICKERS-ARMSTRONGS LTD`. The model is usually noted as `VC10 K3` with one exception being `VC10 TYPE 1151`. Registration is filled along with `reg_until` (ex. `2029-01-31`), which corresponds to `expiration_date` (ex. `20290131`) in `raw_faa_master`. Serial numbers also match across tables.
 ## 5. Mikoyan Gurevich MIG-21
-Around 29 examples found in `raw_opensky_aircraft`. Mfr ICAO is consistent (`MIKOYAN`) as well as mfr name. The `model` has a few variants which are identified using feature identifiers like the other planes mentioned above. Examples include, `MIG-21 UM`, `MIG-21R` or `MiG-21 MF-75`. `registration` or in the `raw_faa_master` table's `n_number` is also very consistent adn matches. 
+Around 29 examples found in `raw_opensky_aircraft`. Mfr ICAO is consistent (`MIKOYAN`) as well as mfr name. The `model` has a few variants which are identified using feature identifiers like the other planes mentioned above. Examples include, `MIG-21 UM`, `MIG-21R` or `MiG-21 MF-75`. `registration` or in the `raw_faa_master` table's `n_number` is also very consistent and matches. *Serial-prefix quirk:* `N9307` (`ace8f6`) appears with serial `96004307` in one source and `004307` in the other (suffix matches, prefix truncated), leaving 2 rows when keying on exact `(type_id, serial_number)`.
 
 
 
