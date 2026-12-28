@@ -27,6 +27,12 @@ def test_normalizers():
     assert normalize_faa_registration("N823VV") == "N823VV"
     assert normalize_faa_registration("   ") is None
     assert normalize_serial("  47823  ") == "47823"
+    assert normalize_serial("0014") == "14"
+    assert normalize_serial("340B-403", "SF34") == "403"
+    assert normalize_serial("340B424", "SF34") == "424"
+    assert normalize_serial("340A-102", "SF34") == "102"
+    assert normalize_serial("188A1123", "L188") == "1123"
+    assert normalize_serial("188C-1078", "L188") == "1078"
     assert normalize_serial("") is None
 
 

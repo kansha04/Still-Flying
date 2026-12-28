@@ -60,10 +60,10 @@ Schema `public`, 8 tables:
 | `raw_faa_acftref` | FAA make/model lookup (`ACFTREF.txt`, all `TEXT` + `loaded_at`) | 94,113 |
 | `raw_opensky_aircraft` | OpenSky Aug 2025 snapshot (all `TEXT` + `loaded_at`) | 616,675 |
 | `aircraft_types` | Curated types table (seeded from `aircraft_types.csv`) | **52** |
-| `type_map` | Normalized exact-match mappings (loaded from `pipeline/mappings/type_map.csv`) | **399** |
-| `operators` | Core table (organizations + privacy-sanitized private owners) | **1,420** |
-| `airframes` | Core table (**25 / 52** `aircraft_types` populated via `dedup_key`) | **5,847** |
-| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **7,007** |
+| `type_map` | Normalized exact-match mappings (loaded from `pipeline/mappings/type_map.csv`) | **503** |
+| `operators` | Core table (organizations + privacy-sanitized private owners) | **1,619** |
+| `airframes` | Core table (**36 / 52** `aircraft_types` populated via `dedup_key`) | **6,926** |
+| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **8,303** |
 
 **Verified gotchas in the DB:**
 - **`aircraft_types`:** **52** rows (`B721` at `id=64` and `B742` added from `aircraft_types.csv`; the leftover `X-59` test row `id=1` has been removed).
@@ -155,7 +155,8 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
 9. ~~**Airframe builder (hero types):**~~ Done — `migrations/core_schema_updates.sql` fixed `occured_at` → `occurred_at`, made `operators.country` and `airframes.operator_id` nullable, added `variant`/`role`/`dedup_key`, and enforced idempotency via unique constraints. `pipeline/build_airframes.py` populates **2,673 airframes, 704 operators, 2,976 status_events** (verified 0 new events on re-run; privacy-filters FAA individuals).
 10. ~~**Batch 2 (8 types + Web UI plan):**~~ Done — mapped **MD-11, MD-90, A300 (`A30B`/`A306`), Concorde, L-188 Electra, Fokker 70, Fokker 100**, and **747-8** (via extended `classify_747.py`). Core DB now holds **3,962 airframes, 924 operators, 4,870 status_events** (49/49 pytest passing, verified idempotent). Design system & plan saved in [`WEB_UI_PLAN.md`](WEB_UI_PLAN.md).
 11. ~~**Batch 3 (9 types):**~~ Done — mapped **A380-800, A340-600, A340-300, Dash 7, F-104, F-4, CV-580, C-46, Saab 340** (`type_map`: 399 rows; **25/52** types populated; **5,847 airframes, 1,420 operators, 7,007 status_events**; 49/49 pytest passing, idempotent).
-12. **Next up:** quick serial-prefix dedup polish (`340[AB]-?`, `188[AC]-?`, leading zeros) to fix `SF34`/`L188`/`A388` overcounts, then **Batch 4** (remaining classic airliners/props) or **web/ Milestone 1** once UI design direction is chosen.
+12. ~~**Serial-normalization polish + Batch 4 (11 rare/classic types):**~~ Done — `normalize_serial` strips `340[AB]-?`, `188[AC]-?`, and leading zeros (collapsing **138 dupes**: `SF34` 575→455, `L188` 176→167, `A388` 263→258, etc.). Mapped **Ju 52, Ford Trimotor, Boeing 377, Comet, Caravelle, An-2, An-12, Lightning, Vulcan, Mosquito, Lancaster** (`type_map`: **503 rows**; **36/52** populated; **6,926 airframes, 1,619 operators, 8,303 status_events**; 49/49 pytest passing, idempotent).
+13. **Next up:** **Batch 5** (remaining 12 airliner/prop families: `747-400`, `757-200`, `767-300`, `707`, `DC-8`, `DC-9`, `MD-80`, `BAe 146`, `DC-3`, `DC-4`, `DC-6`, `Constellation`; note `B52`/`B1` are blank-only in OpenSky and `B2`/`T144` have 0 rows), or start `web/` Milestone 1 once UI design is chosen.
 
 ---
 

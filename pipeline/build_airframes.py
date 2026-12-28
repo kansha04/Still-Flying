@@ -85,9 +85,17 @@ def normalize_key(value: str | None) -> str:
     return " ".join(value.upper().split())
 
 
-def normalize_serial(value: str | None) -> str | None:
+def normalize_serial(value: str | None, type_code: str | None = None) -> str | None:
     s = normalize_key(value)
-    return s if s else None
+    if not s:
+        return None
+    if type_code == "SF34":
+        s = re.sub(r"^340[AB]-?(\d+)$", r"\1", s)
+    elif type_code == "L188":
+        s = re.sub(r"^188[AC]-?(\d+)$", r"\1", s)
+    if s.isdigit():
+        s = s.lstrip("0") or "0"
+    return s
 
 
 def normalize_hex(value: str | None) -> str | None:
@@ -383,7 +391,7 @@ def build_airframes(conn):
             if _merge_airframe(
                 records, hex_index, reg_index,
                 type_id=type_id,
-                serial=normalize_serial(serial),
+                serial=normalize_serial(serial, type_code),
                 icao24=normalize_hex(hex_code),
                 reg=normalize_faa_registration(n_number),
                 built_date=parse_year_as_date(year_mfr),
@@ -427,7 +435,7 @@ def build_airframes(conn):
             if _merge_airframe(
                 records, hex_index, reg_index,
                 type_id=type_id,
-                serial=normalize_serial(serial),
+                serial=normalize_serial(serial, type_code),
                 icao24=normalize_hex(hex_code),
                 reg=normalize_faa_registration(n_number),
                 built_date=parse_year_as_date(year_mfr),
@@ -487,7 +495,7 @@ def build_airframes(conn):
             if _merge_airframe(
                 records, hex_index, reg_index,
                 type_id=type_id,
-                serial=normalize_serial(serial),
+                serial=normalize_serial(serial, type_code),
                 icao24=normalize_hex(icao24),
                 reg=normalize_registration(reg),
                 built_date=parse_iso_date(built),

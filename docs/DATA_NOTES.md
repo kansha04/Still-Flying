@@ -66,3 +66,10 @@ Foreign Aircraft
 - **A380-800 (`A388`):** Reconciled count is **263** vs. 254 built (0 duplicate registrations; check leading-zero serials like `0014` vs `14` and test/re-registered airframes in the dedup polish pass).
 - **CV-580 (`CVLT`):** OpenSky tags converted Convair 340/440 airframes as `CVLT` under `CONSOLIDATED VULTEE` / `GENERAL DYNAMICS`; mapped explicitly with conversion notes.
 - **Notable role splits:** `DHC-7 RC-7B` → `military`; `Saab 340 AEW` → `military`; `Saab 340AF/BF` → `freighter`; `C-46` military transports (`A/D/E/F`) → `military`, civil conversions (`CW-20T`, `C-46R`) → `freighter`.
+
+## Serial Normalization Polish & Batch 4 Notes (11 rare/classic types)
+- **Serial-normalization polish (`normalize_serial` in `pipeline/build_airframes.py`):** Stripping `340[AB]-?` (`SF34`), `188[AC]-?` (`L188`), and leading zeros on purely numeric serials collapsed **138 duplicate airframes** across existing types: `SF34` **575 → 455** (459 built), `L188` **176 → 167** (170 built), `A388` **263 → 258** (254 built), `A300` **409 → 404**, `A343` **170 → 165**, `DHC7` **82 → 80**, `A346` **94 → 93**.
+- **False positives excluded:** `BOEING / 737-377` (737-300, not Stratocruiser), `FLIGHTSTAR FS21000` / `PS21000` / `CARAVELLE CLIPPER` (ultralights), `MOSQUITO XE` / `XET` / `AIR` (ultralight helicopters), and `BUCCANEER` ultralights matching `B1B`.
+- **Blank-only OpenSky military types:** `B-52` (59 rows) and `B-1B` (7 rows) exist in OpenSky with blank manufacturer and model (only `typecode = B52` / `B1`), so they remain unmapped by string lookup. `B-2` and `Tu-144` have **0 rows** in both FAA and OpenSky.
+- **License-built mappings included:** Spanish `CASA 352L` under `JU52`, Polish `PZL-MIELEC` / `WSK-MIELEC` under `AN2`, Canadian `VICTORY AIRCRAFT` Mk.X under `LANC`.
+- **Notable role splits:** `377 SG`/`MG`/`PG` (Guppy conversions) → `freighter`, `HP-B-377` → `other`, `AN-12 PPS` → `military`, `An-2P`/`TP` → `passenger`, agricultural/utility An-2s → `other`.

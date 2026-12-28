@@ -398,3 +398,107 @@ opensky,SAAB-SCANIA AB,SF-340-A,SF34,Saab 340A,passenger,
 opensky,SAAB-SCANIA AB SWEDEN,SAAB 340B (SAAB),SF34,Saab 340B,passenger,
 opensky,SAAB-SCANIA AB SWEDEN,SAAB FAIRCHILD 340A,SF34,Saab 340A,passenger,
 opensky,SAAB-SCANIA AB SWEDEN,SAAB SF340A,SF34,Saab 340A,passenger,
+faa,JUNKERS,JU-52,JU52,Ju 52,passenger,
+opensky,CASA,CASA 352L,JU52,CASA 352L,passenger,Spanish license-built Ju 52
+opensky,CONSTRUCCIONES AERONAUTICAS SA,CASA-352-L,JU52,CASA 352L,passenger,Spanish license-built Ju 52
+opensky,"CONSTRUCCIONES AERONAUTICAS, S.A.",CASA 352 A-3,JU52,CASA 352,passenger,Spanish license-built Ju 52
+opensky,JUNKERS,JU-52 3M G4E,JU52,Ju 52/3m,passenger,
+opensky,JUNKERS,JU-52 3M G8E,JU52,Ju 52/3m,passenger,
+opensky,JUNKERS FLUGZEUG- UND MOTORENWERKE AG,JU-52/3M G4E,JU52,Ju 52/3m,passenger,
+faa,FORD,4-AT,TRIM,4-AT,passenger,
+faa,FORD,4-AT-A,TRIM,4-AT-A,passenger,
+faa,FORD,4-AT-B,TRIM,4-AT-B,passenger,
+faa,FORD,4-AT-D SPECIAL,TRIM,4-AT-D,passenger,
+faa,FORD,4-AT-E,TRIM,4-AT-E,passenger,
+faa,FORD,5-AT-B,TRIM,5-AT-B,passenger,
+faa,FORD,5-AT-C,TRIM,5-AT-C,passenger,
+faa,FORD,5-AT-D,TRIM,5-AT-D,passenger,
+opensky,FORD,4-AT-E,TRIM,4-AT-E,passenger,
+opensky,FORD,5-AT-B,TRIM,5-AT-B,passenger,
+opensky,FORD,5-AT-C,TRIM,5-AT-C,passenger,
+opensky,FORD,TRI-MOTOR 4-AT-B,TRIM,4-AT-B,passenger,
+opensky,FORD,TRI-MOTOR 5-AT-C,TRIM,5-AT-C,passenger,
+faa,BOEING,377,B377,377 Stratocruiser,passenger,
+faa,BOEING,377 SG,B377,377 Super Guppy,freighter,outsize cargo conversion
+faa,BOEING,377MG,B377,377 Mini Guppy,freighter,outsize cargo conversion
+faa,BOEING,B377PG,B377,377 Pregnant Guppy,freighter,outsize cargo conversion
+faa,BOEING/HAWKINS AND POWERS,HP-B-377,B377,377 Stratocruiser,other,modified firefighting/special conversion
+faa,DEHAVILLAND,COMET 1A,COMT,Comet 1A,passenger,
+faa,DEHAVILLAND,COMET 4C,COMT,Comet 4C,passenger,
+faa,SUD AVIATION,CARAVELLE 210-10B1R,S210,Caravelle 10R,passenger,
+faa,SUD AVIATION,SE 210 CARAVELLE III,S210,Caravelle III,passenger,
+faa,SUD AVIATION,SE 210 CARAVELLE VIR,S210,Caravelle VI-R,passenger,
+faa,SUD AVIATION,SE210 CARAVELLE VI-N,S210,Caravelle VI-N,passenger,
+faa,ANTONOV,AN-2,AN2,An-2,other,utility biplane
+faa,ANTONOV,AN-2M,AN2,An-2M,other,agricultural/utility biplane
+faa,ANTONOV,AN-2R,AN2,An-2R,other,agricultural/utility biplane
+faa,ANTONOV,AN-2T,AN2,An-2T,other,utility biplane
+faa,PZL-MIELEC,AN-2,AN2,An-2,other,Polish license-built An-2
+faa,WORLD JET INC-ANTON,AN-2,AN2,An-2,other,
+faa,WSK MIELEC,AN-2TD,AN2,An-2TD,other,Polish license-built An-2
+faa,WSK PZL MIELEC,AN-2 TP,AN2,An-2TP,passenger,Polish license-built An-2
+faa,WSK PZL-MIELEC,AN-2,AN2,An-2,other,Polish license-built An-2
+faa,WSK-MIELEC,AN-2,AN2,An-2,other,Polish license-built An-2
+opensky,,ANTONOV 2,AN2,An-2,other,blank manufacturer_name in OpenSky
+opensky,,ANTONOV AN-2,AN2,An-2,other,blank manufacturer_name in OpenSky
+opensky,,ANTONOV AN-2R,AN2,An-2R,other,blank manufacturer_name in OpenSky
+opensky,,ANTONOV AN-2T,AN2,An-2T,other,blank manufacturer_name in OpenSky
+opensky,,PZL MIELEC AN-2R,AN2,An-2R,other,blank manufacturer_name in OpenSky
+opensky,,PZL-MIELEC AN-2 TP,AN2,An-2TP,passenger,blank manufacturer_name in OpenSky
+opensky,,PZL-MIELEC AN-2PF,AN2,An-2PF,other,blank manufacturer_name in OpenSky
+opensky,,PZL-MIELEC AN-2R,AN2,An-2R,other,blank manufacturer_name in OpenSky
+opensky,ANTONOV,AN-2,AN2,An-2,other,
+opensky,ANTONOV,AN-2 M,AN2,An-2M,other,
+opensky,ANTONOV,AN-2 MS,AN2,An-2MS,other,
+opensky,ANTONOV,AN-2 P,AN2,An-2P,passenger,
+opensky,ANTONOV,AN-2 PF,AN2,An-2PF,other,
+opensky,ANTONOV,AN-2 PK,AN2,An-2PK,other,
+opensky,ANTONOV,AN-2 R,AN2,An-2R,other,
+opensky,ANTONOV,AN-2 S,AN2,An-2S,other,
+opensky,ANTONOV,AN-2 T,AN2,An-2T,other,
+opensky,ANTONOV,AN-2 TD,AN2,An-2TD,other,
+opensky,ANTONOV,AN-2 TP,AN2,An-2TP,passenger,
+opensky,ANTONOV,AN-2 TVS-2AM-2,AN2,TVS-2AM-2,other,upgraded An-2
+opensky,ANTONOV,AN-2 TVS-2MS,AN2,TVS-2MS,other,turboprop-upgraded An-2
+opensky,ANTONOV,AN-2 V,AN2,An-2V,other,floatplane variant
+opensky,PZL-MELEC,AN-2 (ANTONOV),AN2,An-2,other,Polish license-built An-2
+opensky,PZL-MIELEC,AN-2,AN2,An-2,other,Polish license-built An-2
+opensky,WORLD JET INC-ANTON,AN-2,AN2,An-2,other,
+opensky,WSK PZL MIELEC,AN-2 TP,AN2,An-2TP,passenger,Polish license-built An-2
+opensky,WSK PZL-MIELEC,AN-2,AN2,An-2,other,Polish license-built An-2
+opensky,WSK-PZL-MIELEC,AN-2P (ANTONOV),AN2,An-2P,passenger,Polish license-built An-2
+opensky,WYTWORNIA SPRZETU KOMUNIKACYJNEGO-MIELEC,AN-2TP,AN2,An-2TP,passenger,Polish license-built An-2
+opensky,,ANTONON AN-12,AN12,An-12,freighter,blank manufacturer_name in OpenSky (typo)
+opensky,,ANTONOV AN-12,AN12,An-12,freighter,blank manufacturer_name in OpenSky
+opensky,,ANTONOV AN-12BK,AN12,An-12BK,freighter,blank manufacturer_name in OpenSky
+opensky,,ANTONOV AN-12BP,AN12,An-12BP,freighter,blank manufacturer_name in OpenSky
+opensky,ANTONOV,AN-12,AN12,An-12,freighter,
+opensky,ANTONOV,AN-12 A,AN12,An-12A,freighter,
+opensky,ANTONOV,AN-12 AP,AN12,An-12AP,freighter,
+opensky,ANTONOV,AN-12 B,AN12,An-12B,freighter,
+opensky,ANTONOV,AN-12 BK,AN12,An-12BK,freighter,
+opensky,ANTONOV,AN-12 BKPA,AN12,An-12BK,freighter,
+opensky,ANTONOV,AN-12 BP,AN12,An-12BP,freighter,
+opensky,ANTONOV,AN-12 C,AN12,An-12C,freighter,
+opensky,ANTONOV,AN-12 PPS,AN12,An-12PPS,military,electronic warfare variant
+opensky,ANTONOV,AN-12 TB,AN12,An-12TB,freighter,
+opensky,ANTONOV,AN-12 TBK,AN12,An-12TBK,freighter,
+opensky,ANTONOV,ANTONOV AN-12 V,AN12,An-12V,freighter,
+faa,ENGLISH ELECTRIC CO LTD,LIGHTNING TMK5,LTNG,Lightning T.5,military,two-seat trainer
+faa,ENGLISH ELECTRIC CO LTD,LIGHTNING TMK55,LTNG,Lightning T.55,military,two-seat export trainer
+opensky,AV ROE AND CO LTD,AVRO VULCAN B2 VULCAN,VULC,Vulcan B.2,military,
+opensky,AVRO,VULCAN K.2,VULC,Vulcan K.2,military,tanker conversion
+faa,DEHAVILLAND,DH.98 SERIES TT 35,MOSQ,Mosquito TT.35,military,target tug
+faa,DEHAVILLAND,DH98 MOSQUITO T43,MOSQ,Mosquito T.43,military,two-seat trainer
+faa,DEHAVILLAND,MOSQUITO,MOSQ,Mosquito,military,
+faa,DEHAVILLAND AIRCRAFT CO LTD,DH 98 MOSQUITO T III,MOSQ,Mosquito T.III,military,two-seat trainer
+faa,DEHAVILLAND CANADA,DH98 MOSQUITO FBMK26,MOSQ,Mosquito FB.26,military,
+opensky,,DE HAVILLAND DH-98 MOSQUITO,MOSQ,Mosquito,military,blank manufacturer_name in OpenSky
+opensky,DEHAVILLAND,MOSQUITO,MOSQ,Mosquito,military,
+opensky,DEHAVILLAND AIRCRAFT CO LTD,DH 98 MOSQUITO T III,MOSQ,Mosquito T.III,military,two-seat trainer
+opensky,DEHAVILLAND CANADA,DH98 MOSQUITO FBMK26,MOSQ,Mosquito FB.26,military,
+opensky,THE DE HAVILLAND AIRCRAFT COMPANY LTD.,DEHAVILLAND 98 MK.35 (DEHAVILLAND),MOSQ,Mosquito TT.35,military,
+faa,AVRO,LANCASTER 10AR,LANC,Lancaster Mk.10,military,Canadian license-built
+opensky,AV ROE AND CO LTD,AVRO LANCASTER B MK7 LANCASTER,LANC,Lancaster B.VII,military,
+opensky,AVRO,LANCASTER B.I,LANC,Lancaster B.I,military,
+opensky,VICTORY AIRCRAFT,AVRO LANCASTER MK X (VICTORY AIRCRAFT),LANC,Lancaster Mk.X,military,Canadian license-built
