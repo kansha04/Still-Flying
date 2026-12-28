@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Map &amp; Operator Explorer — Still-Flying? (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface">
+
+    <!-- Shared Dark Cockpit Shell Header -->
+    <header class="border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-6">
+        <a href="../search-landing-dark/SearchLandingDark.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-dark-on-surface">
+            <path d="M12 2L21 20H15.5L12 13L8.5 20H3L12 2Z" fill="currentColor"/>
+            <rect x="10.5" y="16" width="3" height="4" class="text-dark-secondary" fill="currentColor"/>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-dark-on-surface">STILL-FLYING?</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-8 h-full">
+          <a href="../search-landing-dark/SearchLandingDark.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Search</span>
+          </a>
+          <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Type Registry</span>
+          </a>
+          <a href="../fleet-map-dark/GlobalMapExplorerDark.html" aria-current="page" class="h-full inline-flex items-center border-b-2 border-dark-secondary font-label text-label-lg text-dark-on-surface">
+            <span data-design-text-token="label-lg">Global Map</span>
+          </a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">24,812 HULLS INDEXED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-8 py-8 flex flex-col gap-6">
+
+      <!-- Page Title & Filter Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-dark-outline-variant">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-dark-secondary">Spatial Distribution &amp; Custodians</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
+            Global Map &amp; Operator Explorer
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-4 px-3 py-2 rounded border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy-dark">
+              <span class="w-2 h-2 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+              Airworthy
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static-dark">
+              <span class="w-2 h-2 rounded-full bg-status-static-dark" aria-hidden="true"></span>
+              Static
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-stored-dark">
+              <span class="w-2 h-2 rounded-full bg-status-stored-dark" aria-hidden="true"></span>
+              Restoring
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Map & Operator Directory -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Left: Precision Vector World Map (Dark Cockpit) -->
+        <section aria-label="Global airframe distribution map" class="lg:col-span-8 rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col justify-between overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">PROJECTION: WGS84 · ACTIVE PINS: 6 STATIONS</span>
+            <span id="selected-coord-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">YSHL · 34.5611° S, 150.7889° E</span>
+          </div>
+
+          <div class="relative w-full bg-dark-surface-container-lowest p-4">
+            <svg viewBox="0 0 1000 500" class="w-full h-auto" role="img" aria-label="World map showing surviving airframe locations">
+              <g class="stroke-dark-outline-variant" stroke-width="0.5" stroke-dasharray="2 4">
+                <line x1="0" y1="125" x2="1000" y2="125" />
+                <line x1="0" y1="250" x2="1000" y2="250" />
+                <line x1="0" y1="375" x2="1000" y2="375" />
+                <line x1="250" y1="0" x2="250" y2="500" />
+                <line x1="500" y1="0" x2="500" y2="500" />
+                <line x1="750" y1="0" x2="750" y2="500" />
+              </g>
+
+              <g class="fill-dark-surface-container-high stroke-dark-outline-variant" stroke-width="1">
+                <path d="M110,75 L240,65 L290,105 L265,155 L220,175 L195,215 L155,205 L130,155 L95,125 Z" />
+                <path d="M235,235 L295,245 L335,295 L305,385 L265,445 L245,425 L235,325 Z" />
+                <path d="M445,85 L540,70 L565,115 L525,155 L465,150 L440,120 Z" />
+                <path d="M450,175 L545,175 L595,235 L565,335 L515,385 L475,325 L445,245 Z" />
+                <path d="M565,70 L820,75 L875,145 L830,215 L735,235 L655,215 L585,175 L560,120 Z" />
+                <path d="M775,315 L870,315 L895,375 L845,405 L770,385 Z" />
+              </g>
+
+              <g transform="translate(198, 138)">
+                <circle r="10" class="fill-status-airworthy-dark opacity-20" />
+                <circle r="5" class="fill-status-airworthy-dark stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+              <g transform="translate(248, 135)">
+                <circle r="5" class="fill-status-static-dark stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+              <g transform="translate(232, 122)">
+                <circle r="5" class="fill-status-static-dark stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+              <g transform="translate(465, 125)">
+                <circle r="5" class="fill-status-static-dark stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+              <g transform="translate(502, 108)">
+                <circle r="8" class="fill-status-stored-dark opacity-20" />
+                <circle r="5" class="fill-status-stored-dark stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+              <g transform="translate(882, 372)">
+                <circle r="12" class="fill-dark-secondary opacity-25" />
+                <circle r="6" class="fill-dark-secondary stroke-dark-surface-container-lowest" stroke-width="1.5" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="px-5 py-3.5 border-t border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Select any station marker or operator card to inspect coordinates.</span>
+            <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html" class="font-label text-label-lg text-dark-on-surface hover:text-dark-secondary inline-flex items-center gap-1 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Full ledger</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Right: Operator & Custodian Directory -->
+        <aside aria-label="Operators and custodians" class="lg:col-span-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">Operators &amp; Custodians</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">5 ACTIVE STATIONS</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <a href="../airframe-detail-dark/AirframeDetailDark.html" class="text-left p-4 rounded border border-dark-primary bg-dark-surface-container-lowest flex flex-col gap-2 transition-colors duration-state-change">
+              <div class="flex items-center justify-between w-full">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">VH-EAG · YSHL</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+                  Airworthy
+                </span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">HARS Aviation Museum</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Shellharbour, New South Wales, Australia</span>
+            </a>
+
+            <div class="text-left p-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">N6937C · KMKC</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+                  Airworthy
+                </span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">National Airline History Museum</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Kansas City, Missouri, United States</span>
+            </div>
+
+            <div class="text-left p-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">D-ALEM · EDDH</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-stored-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-stored-dark" aria-hidden="true"></span>
+                  Restoring
+                </span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Deutsche Lufthansa Berlin-Stiftung</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Hamburg Airport, Germany</span>
+            </div>
+
+            <div class="text-left p-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">F-BGNJ · LFRS</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-static-dark" aria-hidden="true"></span>
+                  Static
+                </span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Amicale du Super Constellation</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Nantes Atlantique, France</span>
+            </div>
+
+            <div class="text-left p-4 rounded border border-dark-outline-variant bg-dark-surface-container-lowest flex flex-col gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-dark-on-surface">N1005C · KJFK</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-static-dark" aria-hidden="true"></span>
+                  Static
+                </span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">TWA Hotel Collection</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">John F. Kennedy Intl, New York, US</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+
+    <!-- Shared App Shell Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">STILL-FLYING? REGISTRY INDEX · CIVIL, MILITARY &amp; HISTORIC</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DATA SOURCES: FAA · CAA · EASA · MUSEUM ARCHIVES</span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

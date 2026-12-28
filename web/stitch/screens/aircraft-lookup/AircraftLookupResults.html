@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lockheed L-1049 Super Constellation — Airframe Registry</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+
+    <!-- Shared App Shell Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-6">
+        <a href="../search-landing/SearchLanding.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+            <path d="M12 2L21 20H15.5L12 13L8.5 20H3L12 2Z" fill="currentColor"/>
+            <rect x="10.5" y="16" width="3" height="4" class="text-light-secondary" fill="currentColor"/>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-light-on-surface">STILL-FLYING?</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-8 h-full">
+          <a href="../search-landing/SearchLanding.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Search</span>
+          </a>
+          <a href="../aircraft-lookup/AircraftLookupResults.html" aria-current="page" class="h-full inline-flex items-center border-b-2 border-light-secondary font-label text-label-lg text-light-on-surface">
+            <span data-design-text-token="label-lg">Type Registry</span>
+          </a>
+          <a href="../fleet-map/GlobalMapExplorer.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Global Map</span>
+          </a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">24,812 HULLS INDEXED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-8 py-10 flex flex-col gap-10">
+
+      <!-- Type Switcher & Quick Lookup Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-light-outline-variant">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Select aircraft type">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant mr-2">Active Type:</span>
+          <button type="button" data-type="L104" class="type-switch px-3 py-1.5 rounded-sm border border-light-primary bg-light-primary text-light-on-primary font-mono text-mono-sm transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">L104 · Super Constellation</span>
+          </button>
+          <button type="button" data-type="CONC" class="type-switch px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-mono-sm transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">CONC · Concorde</span>
+          </button>
+          <button type="button" data-type="VULC" class="type-switch px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-mono text-mono-sm transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm">VULC · Avro Vulcan B.2</span>
+          </button>
+        </div>
+
+        <a
+          href="../fleet-map/GlobalMapExplorer.html"
+          data-component-id="button-with-icon"
+          data-component-type="button"
+          data-component-variant="with-icon"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:border-light-primary transition-colors duration-state-change self-start md:self-auto"
+        >
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">public</span>
+          <span data-design-text-token="label-lg">Open global map</span>
+        </a>
+      </div>
+
+      <!-- Hero Aircraft Identity & Verdict -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="type-icao-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-sm bg-light-surface-container text-light-on-surface">ICAO: L104</span>
+            <span id="type-era-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">FIRST FLIGHT: 1950 · 579 BUILT</span>
+          </div>
+          <h1 id="type-title" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+            Lockheed L-1049 Super Constellation
+          </h1>
+          <p id="type-verdict" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Yes — 12 airframes survive worldwide. 2 remain airworthy in active heritage flight; 8 are preserved in static museum collections and 2 are undergoing restoration.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+            <img id="type-hero-image" src="../../images/constellation_profile.jpg" alt="Lockheed L-1049 Super Constellation side profile" class="w-full h-60 object-cover" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Core Questions Telemetry Strip -->
+      <section aria-label="Survival summary" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Q1: Do any still exist? -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">01 · Do any still exist?</h2>
+            <span id="q1-dot" class="w-2 h-2 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p id="q1-metric" data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface">12 / 579</p>
+            <p id="q1-detail" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">2 Airworthy · 8 Static · 2 Restoring</p>
+          </div>
+        </article>
+
+        <!-- Q2: Where are they? -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">02 · Where are they?</h2>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">location_on</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p id="q2-metric" data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface">6 Countries</p>
+            <p id="q2-detail" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">US (5), Germany (2), Australia (1), France (1), Canada (1), Netherlands (1)</p>
+          </div>
+        </article>
+
+        <!-- Q3: Who operates them? -->
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">03 · Who operates them?</h2>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">corporate_fare</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p id="q3-metric" data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface">10 Custodians</p>
+            <p id="q3-detail" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">HARS Aviation, Airline History Museum, Lufthansa Technik &amp; national museums</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Registry Table Section -->
+      <section class="flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Surviving airframe ledger</h2>
+            <span id="ledger-count-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface tabular-nums">8 VERIFIED</span>
+          </div>
+
+          <!-- Status Filter Buttons -->
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by airworthiness status">
+            <button type="button" data-status="all" class="status-filter px-3 py-1.5 rounded-sm border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">All</span>
+            </button>
+            <button type="button" data-status="airworthy" class="status-filter px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Airworthy</span>
+            </button>
+            <button type="button" data-status="static" class="status-filter px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Static</span>
+            </button>
+            <button type="button" data-status="stored" class="status-filter px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:border-light-primary font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Restoring</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canonical Interactive Table -->
+        <div
+          data-component-id="table-interactive"
+          data-component-type="table"
+          data-component-variant="interactive"
+          class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-x-auto"
+        >
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                <th scope="col" aria-sort="ascending" class="px-4 py-3 font-label text-label-sm uppercase text-light-on-surface-variant">
+                  <span data-design-text-token="label-sm">Registration</span>
+                </th>
+                <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-sm uppercase text-light-on-surface-variant">
+                  <span data-design-text-token="label-sm">MSN</span>
+                </th>
+                <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-sm uppercase text-light-on-surface-variant">
+                  <span data-design-text-token="label-sm">Status</span>
+                </th>
+                <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-sm uppercase text-light-on-surface-variant">
+                  <span data-design-text-token="label-sm">Base / Airport</span>
+                </th>
+                <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-sm uppercase text-light-on-surface-variant">
+                  <span data-design-text-token="label-sm">Operator / Custodian</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-light-outline-variant">
+              <tr data-row-status="airworthy" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">VH-EAG</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4176</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+                    Airworthy
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Shellharbour, AU (YSHL)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">HARS Aviation Museum</span></td>
+              </tr>
+              <tr data-row-status="airworthy" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">N6937C</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4830</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+                    Airworthy
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Kansas City, US (KMKC)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">National Airline History Museum</span></td>
+              </tr>
+              <tr data-row-status="stored" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">D-ALEM</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4841</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-stored">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-stored" aria-hidden="true"></span>
+                    Restoring
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Hamburg, DE (EDDH)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Deutsche Lufthansa Berlin-Stiftung</span></td>
+              </tr>
+              <tr data-row-status="static" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">F-BGNJ</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4519</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-static" aria-hidden="true"></span>
+                    Static
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Nantes, FR (LFRS)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Amicale du Super Constellation</span></td>
+              </tr>
+              <tr data-row-status="static" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">CF-TGE</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4544</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-static" aria-hidden="true"></span>
+                    Static
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Toronto, CA (CYYZ)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Museum of Flight Annex</span></td>
+              </tr>
+              <tr data-row-status="static" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">PH-LKW</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4672</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-static" aria-hidden="true"></span>
+                    Static
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Lelystad, NL (EHLE)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Aviodrome Aviation Museum</span></td>
+              </tr>
+              <tr data-row-status="static" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">N1005C</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4560</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-static" aria-hidden="true"></span>
+                    Static
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">New York, US (KJFK)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">TWA Hotel Collection</span></td>
+              </tr>
+              <tr data-row-status="stored" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums text-light-on-surface"><span data-design-text-token="mono-md">N4247K</span></td>
+                <td class="px-4 py-3.5 font-mono text-mono-sm tabular-nums text-light-on-surface-variant"><span data-design-text-token="mono-sm">4618</span></td>
+                <td class="px-4 py-3.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-stored">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-stored" aria-hidden="true"></span>
+                    Restoring
+                  </span>
+                </td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Auburn, US (KLEW)</span></td>
+                <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Lufthansa Super Star Foundation</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared App Shell Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">STILL-FLYING? REGISTRY INDEX · CIVIL, MILITARY &amp; HISTORIC</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">DATA SOURCES: FAA · CAA · EASA · MUSEUM ARCHIVES</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const types = {
+        L104: {
+          icao: 'ICAO: L104',
+          era: 'FIRST FLIGHT: 1950 · 579 BUILT',
+          title: 'Lockheed L-1049 Super Constellation',
+          verdict: 'Yes — 12 airframes survive worldwide. 2 remain airworthy in active heritage flight; 8 are preserved in static museum collections and 2 are undergoing restoration.',
+          img: '../../images/constellation_profile.jpg',
+          q1: '12 / 579',
+          q1d: '2 Airworthy · 8 Static · 2 Restoring',
+          q2: '6 Countries',
+          q2d: 'US (5), Germany (2), Australia (1), France (1), Canada (1), Netherlands (1)',
+          q3: '10 Custodians',
+          q3d: 'HARS Aviation, Airline History Museum, Lufthansa Technik & national museums'
+        },
+        CONC: {
+          icao: 'ICAO: CONC',
+          era: 'FIRST FLIGHT: 1969 · 20 BUILT',
+          title: 'Aérospatiale/BAC Concorde',
+          verdict: 'Yes — 18 airframes survive intact worldwide. Zero remain airworthy since fleet retirement in 2003; all 18 are held in static museum and airport collections.',
+          img: '../../images/concorde_profile.jpg',
+          q1: '18 / 20',
+          q1d: '0 Airworthy · 18 Static Display',
+          q2: '5 Countries',
+          q2d: 'United Kingdom (7), France (6), United States (2), Germany (1), Barbados (1)',
+          q3: '15 Custodians',
+          q3d: 'Imperial War Museum, Musée de l’Air, Intrepid Sea, Air & Space Museum'
+        },
+        VULC: {
+          icao: 'ICAO: VULC',
+          era: 'FIRST FLIGHT: 1952 · 136 BUILT',
+          title: 'Avro Vulcan B.2',
+          verdict: 'Yes — 19 airframes survive worldwide. Zero hold a flight certificate; 3 are maintained in live ground-taxi condition and 16 are static museum exhibits.',
+          img: '../../images/vulcan_profile.jpg',
+          q1: '19 / 136',
+          q1d: '0 Airworthy · 16 Static · 3 Taxiable',
+          q2: '3 Countries',
+          q2d: 'United Kingdom (16), United States (2), Canada (1)',
+          q3: '18 Custodians',
+          q3d: 'RAF Museum Cosford, Vulcan to the Sky Trust, Newark Air Museum'
+        }
+      };
+
+      const switchButtons = Array.from(document.querySelectorAll('.type-switch'));
+      const statusButtons = Array.from(document.querySelectorAll('.status-filter'));
+      const rows = Array.from(document.querySelectorAll('#ledger-tbody tr'));
+      const countBadge = document.getElementById('ledger-count-badge');
+
+      switchButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-type');
+          const d = types[key];
+          if (!d) return;
+          document.getElementById('type-icao-badge').textContent = d.icao;
+          document.getElementById('type-era-label').textContent = d.era;
+          document.getElementById('type-title').textContent = d.title;
+          document.getElementById('type-verdict').textContent = d.verdict;
+          document.getElementById('type-hero-image').src = d.img;
+          document.getElementById('q1-metric').textContent = d.q1;
+          document.getElementById('q1-detail').textContent = d.q1d;
+          document.getElementById('q2-metric').textContent = d.q2;
+          document.getElementById('q2-detail').textContent = d.q2d;
+          document.getElementById('q3-metric').textContent = d.q3;
+          document.getElementById('q3-detail').textContent = d.q3d;
+
+          switchButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('bg-light-surface-container-lowest', !active);
+            b.classList.toggle('text-light-on-surface', !active);
+            b.classList.toggle('border-light-outline-variant', !active);
+          });
+        });
+      });
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-status');
+          let visible = 0;
+          rows.forEach((row) => {
+            const match = target === 'all' || row.getAttribute('data-row-status') === target;
+            row.hidden = !match;
+            if (match) visible += 1;
+          });
+          countBadge.textContent = visible + ' VERIFIED';
+
+          statusButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('bg-light-surface-container-lowest', !active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+            b.classList.toggle('border-light-outline-variant', !active);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

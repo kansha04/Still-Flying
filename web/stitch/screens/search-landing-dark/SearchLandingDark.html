@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Still-Flying? — Aircraft Survival, Location &amp; Operator Index (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface">
+
+    <!-- Shared Dark Cockpit Shell Header -->
+    <header class="border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-6">
+        <a href="SearchLandingDark.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-dark-on-surface">
+            <path d="M12 2L21 20H15.5L12 13L8.5 20H3L12 2Z" fill="currentColor"/>
+            <rect x="10.5" y="16" width="3" height="4" class="text-dark-secondary" fill="currentColor"/>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-dark-on-surface">STILL-FLYING?</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-8 h-full">
+          <a href="../search-landing-dark/SearchLandingDark.html" aria-current="page" class="h-full inline-flex items-center border-b-2 border-dark-secondary font-label text-label-lg text-dark-on-surface">
+            <span data-design-text-token="label-lg">Search</span>
+          </a>
+          <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Type Registry</span>
+          </a>
+          <a href="../fleet-map-dark/GlobalMapExplorerDark.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Global Map</span>
+          </a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">24,812 HULLS INDEXED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-8 py-12 flex flex-col gap-12">
+
+      <!-- Hero Search Section -->
+      <section class="max-w-3xl flex flex-col gap-6 pt-4">
+        <div class="flex flex-col gap-3">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-dark-secondary">Global Aircraft Provenance</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
+            Every surviving airframe, located.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+            Query any civil, military, or historic aircraft type to verify whether any still exist, where each hull is stationed, and who operates it.
+          </p>
+        </div>
+
+        <!-- Canonical Searchbar with Suggestions (Dark) -->
+        <form
+          id="hero-search-form"
+          data-component-id="searchbar-with-suggestions-dark"
+          data-component-type="searchbar"
+          data-component-variant="with-suggestions"
+          role="search"
+          class="relative w-full"
+        >
+          <div class="flex items-center w-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest focus-within:border-dark-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-dark-on-surface-variant pl-4 text-headline-sm" aria-hidden="true">search</span>
+            <input
+              id="hero-search-input"
+              type="search"
+              aria-label="Search aircraft type, ICAO code, or registration"
+              placeholder="Search aircraft type (e.g., Concorde, L-1049, Avro Vulcan, B747SP)..."
+              role="combobox"
+              aria-expanded="true"
+              aria-autocomplete="list"
+              aria-controls="hero-suggestions-list"
+              class="w-full border-0 bg-transparent px-3 py-4 font-body text-body-lg text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0"
+            />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              class="mr-2 px-6 py-2.5 bg-dark-primary text-dark-on-primary font-label text-label-lg rounded hover:bg-dark-inverse-surface transition-colors duration-state-change ease-state-change"
+            >
+              <span data-design-text-token="label-lg">Search</span>
+            </button>
+          </div>
+
+          <!-- Scope Filter Chips -->
+          <div class="flex flex-wrap items-center gap-2 pt-3" role="group" aria-label="Aircraft category filter">
+            <button type="button" data-scope="all" class="scope-chip px-3 py-1 rounded-sm border border-dark-primary bg-dark-primary text-dark-on-primary font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">All Types</span>
+            </button>
+            <button type="button" data-scope="civil" class="scope-chip px-3 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Civil Airliners</span>
+            </button>
+            <button type="button" data-scope="military" class="scope-chip px-3 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Military</span>
+            </button>
+            <button type="button" data-scope="historic" class="scope-chip px-3 py-1 rounded-sm border border-dark-outline-variant bg-dark-surface-container-lowest text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface font-label text-label-sm uppercase transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Historic / Rare</span>
+            </button>
+          </div>
+
+          <!-- Live Suggestions List -->
+          <ul
+            id="hero-suggestions-list"
+            role="listbox"
+            aria-label="Matching aircraft types"
+            class="mt-3 rounded border border-dark-outline-variant bg-dark-surface-container-lowest divide-y divide-dark-outline-variant"
+          >
+            <li role="option" class="suggestion-row" data-category="civil historic" data-query="concorde">
+              <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=CONC" class="flex items-center justify-between px-4 py-3 hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface">CONC</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Aérospatiale/BAC Concorde</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">18 / 20 surviving · 0 airworthy</span>
+              </a>
+            </li>
+            <li role="option" class="suggestion-row" data-category="civil historic" data-query="lockheed l-1049 super constellation">
+              <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=L104" class="flex items-center justify-between px-4 py-3 hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface">L104</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Lockheed L-1049 Super Constellation</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-status-airworthy-dark">12 / 579 surviving · 2 airworthy</span>
+              </a>
+            </li>
+            <li role="option" class="suggestion-row" data-category="military historic" data-query="avro vulcan">
+              <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=VULC" class="flex items-center justify-between px-4 py-3 hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface">VULC</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Avro Vulcan B.2</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">19 / 136 surviving · 3 taxiable</span>
+              </a>
+            </li>
+            <li role="option" class="suggestion-row" data-category="civil" data-query="boeing 747sp">
+              <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=B74S" class="flex items-center justify-between px-4 py-3 hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <div class="flex items-center gap-3">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-dark-surface-container text-dark-on-surface">B74S</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Boeing 747SP</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-status-airworthy-dark">6 / 45 surviving · 3 airworthy</span>
+              </a>
+            </li>
+          </ul>
+        </form>
+      </section>
+
+      <!-- Featured Aircraft Registry Grid -->
+      <section class="flex flex-col gap-6 pt-4 border-t border-dark-outline-variant">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Notable surviving types</h2>
+          <a href="../aircraft-lookup-dark/AircraftLookupResultsDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-1 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Inspect full registry</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <a
+            href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=CONC"
+            data-component-id="card-interactive-dark"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest hover:border-dark-primary transition-colors duration-state-change ease-state-change flex flex-col overflow-hidden"
+          >
+            <div class="h-48 w-full overflow-hidden bg-dark-surface-container-low border-b border-dark-outline-variant">
+              <img src="../../images/concorde_profile.jpg" alt="Aérospatiale/BAC Concorde in minimalist architectural hangar" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">CONC · 1969–2003</span>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">Aérospatiale/BAC Concorde</h3>
+                </div>
+                <span class="material-symbols-outlined text-dark-on-surface-variant group-hover:text-dark-on-surface transition-colors duration-state-change" aria-hidden="true">arrow_outward</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                18 intact hulls across UK, France, US, Germany, and Barbados. Custodians include Imperial War Museum and Intrepid.
+              </p>
+              <div class="flex items-center justify-between pt-4 border-t border-dark-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">18 / 20 surviving</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-static-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-static-dark" aria-hidden="true"></span>
+                  0 Airworthy
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a
+            href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=L104"
+            data-component-id="card-interactive-dark"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest hover:border-dark-primary transition-colors duration-state-change ease-state-change flex flex-col overflow-hidden"
+          >
+            <div class="h-48 w-full overflow-hidden bg-dark-surface-container-low border-b border-dark-outline-variant">
+              <img src="../../images/constellation_profile.jpg" alt="Lockheed L-1049 Super Constellation in side profile" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">L104 · 1951–PRESENT</span>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">Lockheed L-1049 Super Constellation</h3>
+                </div>
+                <span class="material-symbols-outlined text-dark-on-surface-variant group-hover:text-dark-on-surface transition-colors duration-state-change" aria-hidden="true">arrow_outward</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                12 surviving airframes across 5 countries. Operated by HARS Australia and National Airline History Museum.
+              </p>
+              <div class="flex items-center justify-between pt-4 border-t border-dark-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">12 / 579 surviving</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-airworthy-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy-dark" aria-hidden="true"></span>
+                  2 Airworthy
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a
+            href="../aircraft-lookup-dark/AircraftLookupResultsDark.html?type=VULC"
+            data-component-id="card-interactive-dark"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="group h-full rounded border border-dark-outline-variant bg-dark-surface-container-lowest hover:border-dark-primary transition-colors duration-state-change ease-state-change flex flex-col overflow-hidden"
+          >
+            <div class="h-48 w-full overflow-hidden bg-dark-surface-container-low border-b border-dark-outline-variant">
+              <img src="../../images/vulcan_profile.jpg" alt="Avro Vulcan delta-wing bomber in concrete hangar" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">VULC · 1952–2015</span>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">Avro Vulcan B.2</h3>
+                </div>
+                <span class="material-symbols-outlined text-dark-on-surface-variant group-hover:text-dark-on-surface transition-colors duration-state-change" aria-hidden="true">arrow_outward</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+                19 preserved airframes across the UK, US, and Canada. Three remain in live ground-taxi condition.
+              </p>
+              <div class="flex items-center justify-between pt-4 border-t border-dark-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-dark-on-surface">19 / 136 surviving</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-status-stored-dark">
+                  <span class="w-1.5 h-1.5 rounded-full bg-status-stored-dark" aria-hidden="true"></span>
+                  3 Taxiable
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared App Shell Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">STILL-FLYING? REGISTRY INDEX · CIVIL, MILITARY &amp; HISTORIC</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">DATA SOURCES: FAA · CAA · EASA · MUSEUM ARCHIVES</span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

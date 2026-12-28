@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VH-EAG · Lockheed L-1049F Super Constellation — Still-Flying?</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+
+    <!-- Shared App Shell Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-6">
+        <a href="../search-landing/SearchLanding.html" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+            <path d="M12 2L21 20H15.5L12 13L8.5 20H3L12 2Z" fill="currentColor"/>
+            <rect x="10.5" y="16" width="3" height="4" class="text-light-secondary" fill="currentColor"/>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-light-on-surface">STILL-FLYING?</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-8 h-full">
+          <a href="../search-landing/SearchLanding.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Search</span>
+          </a>
+          <a href="../aircraft-lookup/AircraftLookupResults.html" aria-current="page" class="h-full inline-flex items-center border-b-2 border-light-secondary font-label text-label-lg text-light-on-surface">
+            <span data-design-text-token="label-lg">Type Registry</span>
+          </a>
+          <a href="../fleet-map/GlobalMapExplorer.html" class="h-full inline-flex items-center border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Global Map</span>
+          </a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">24,812 HULLS INDEXED</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-8 py-10 flex flex-col gap-10">
+
+      <!-- Contextual Back & Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-light-outline-variant">
+        <a href="../aircraft-lookup/AircraftLookupResults.html" class="inline-flex items-center gap-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to L-1049 Type Registry</span>
+        </a>
+
+        <a
+          href="../fleet-map/GlobalMapExplorer.html"
+          data-component-id="button-with-icon"
+          data-component-type="button"
+          data-component-variant="with-icon"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:border-light-primary transition-colors duration-state-change self-start sm:self-auto"
+        >
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">public</span>
+          <span data-design-text-token="label-lg">Locate on global map</span>
+        </a>
+      </div>
+
+      <!-- Airframe Hero & Technical Spec Plate -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-sm bg-light-surface-container text-light-on-surface">REG: VH-EAG</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">MSN 4176 · BUILT 1955</span>
+            <span
+              data-component-id="badge-status-airworthy"
+              data-component-type="badge"
+              data-component-variant="success"
+              role="status"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm uppercase text-status-airworthy"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Airworthy</span>
+            </span>
+          </div>
+
+          <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+            VH-EAG “Southern Cross”
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Lockheed L-1049F-55 Super Constellation operated by the Historical Aircraft Restoration Society (HARS) out of Shellharbour Airport, New South Wales. One of two airworthy Super Constellations worldwide.
+          </p>
+
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden mt-2">
+            <img src="../../images/constellation_profile.jpg" alt="Lockheed L-1049F Super Constellation VH-EAG in profile" class="w-full h-72 object-cover" />
+          </div>
+        </div>
+
+        <!-- Technical Specification Plate -->
+        <aside class="lg:col-span-5 rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Airframe Specification Plate</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">ICAO: L104</span>
+          </div>
+          <dl class="divide-y divide-light-outline-variant">
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Registration</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">VH-EAG (CASA)</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Serial / MSN</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">4176 · Ex-BuNo 141016</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Current Operator</dt>
+              <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">HARS Aviation Museum</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Home Base</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">Shellharbour, AU (YSHL)</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Coordinates</dt>
+              <dd data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-on-surface">34.5611° S, 150.7889° E</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Powerplant</dt>
+              <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">4x Wright R-3350-DA3</dd>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Public Access</dt>
+              <dd data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">Daily 09:30–15:30 AEST</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <!-- Flight & Maintenance Telemetry Strip -->
+      <section aria-label="Operational telemetry" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Last Recorded Flight</h2>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">flight_takeoff</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-light-on-surface">14 Dec 2026</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">YSHL → YSSY Heritage Flypast (1h 18m)</p>
+          </div>
+        </article>
+
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Total Airframe Hours</h2>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">schedule</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-light-on-surface">28,410 hrs</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">100-hour inspection completed Oct 2026</p>
+          </div>
+        </article>
+
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="h-full p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-3"
+        >
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Airworthiness Certificate</h2>
+            <span class="w-2 h-2 rounded-full bg-status-airworthy" aria-hidden="true"></span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <p data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-light-on-surface">Active</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">CASA Limited Category · Valid Nov 2027</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Provenance & Operator Timeline -->
+      <section class="flex flex-col gap-4">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Provenance &amp; Operator History</h2>
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant">
+          <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
+            <span data-design-text-token="mono-md" class="md:col-span-2 font-mono text-mono-md tabular-nums text-light-on-surface">1955–1978</span>
+            <span data-design-text-token="title-md" class="md:col-span-4 font-title text-title-md text-light-on-surface">United States Navy (BuNo 141016)</span>
+            <p data-design-text-token="body-md" class="md:col-span-6 font-body text-body-md text-light-on-surface-variant">Delivered as R7V-1 transport; operated across Pacific Fleet logistics routes before Antarctic support conversion.</p>
+          </div>
+          <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
+            <span data-design-text-token="mono-md" class="md:col-span-2 font-mono text-mono-md tabular-nums text-light-on-surface">1978–1994</span>
+            <span data-design-text-token="title-md" class="md:col-span-4 font-title text-title-md text-light-on-surface">AMARG Storage, Davis-Monthan AFB</span>
+            <p data-design-text-token="body-md" class="md:col-span-6 font-body text-body-md text-light-on-surface-variant text-pretty">Preserved in desert storage in Tucson with sealed airframe and intact structural spars.</p>
+          </div>
+          <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
+            <span data-design-text-token="mono-md" class="md:col-span-2 font-mono text-mono-md tabular-nums text-light-secondary">1994–PRESENT</span>
+            <span data-design-text-token="title-md" class="md:col-span-4 font-title text-title-md text-light-on-surface">HARS Aviation Museum (VH-EAG)</span>
+            <p data-design-text-token="body-md" class="md:col-span-6 font-body text-body-md text-light-on-surface-variant">Ferried to Australia in 1996, restored to airworthy status in Qantas Super Constellation livery, and actively flown at airshows.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared App Shell Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">STILL-FLYING? REGISTRY INDEX · CIVIL, MILITARY &amp; HISTORIC</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">DATA SOURCES: FAA · CAA · EASA · MUSEUM ARCHIVES</span>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
