@@ -10,3 +10,10 @@ __pycache__/
 !aircraft_types.csv
 !pipeline/mappings/*.csv
 
+# Next.js web app
+web/node_modules/
+web/.next/
+web/.env*.local
+web/next-env.d.ts
+web/*.tsbuildinfo
+

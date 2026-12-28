@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Still-Flying? — Precision Aviation Index (from web/stitch/DESIGN.md) */
+:root {
+  --surface: #fbf8ff;
+  --surface-lowest: #ffffff;
+  --surface-low: #f4f2fd;
+  --surface-container: #eeedf7;
+  --surface-high: #e8e7f1;
+  --surface-variant: #e0e3e3;
+  --on-surface: #1a1b22;
+  --on-surface-variant: #444748;
+  --primary: #000000;
+  --on-primary: #ffffff;
+  --primary-container: #1c1b1b;
+  --secondary: #bb0027;
+  --on-secondary: #ffffff;
+  --outline: #747878;
+  --outline-variant: #c4c7c7;
+  --status-airworthy: #0f7b4c;
+  --status-static: #5c5f60;
+  --status-stored: #b45309;
+}
+
+html.dark {
+  --surface: #12131a;
+  --surface-lowest: #0d0e15;
+  --surface-low: #1a1b22;
+  --surface-container: #1e1f26;
+  --surface-high: #292931;
+  --surface-variant: #444748;
+  --on-surface: #e3e1ec;
+  --on-surface-variant: #c4c7c7;
+  --primary: #c8c6c5;
+  --on-primary: #313030;
+  --primary-container: #e3e1ec;
+  --secondary: #ffb3b1;
+  --on-secondary: #680011;
+  --outline: #8e9192;
+  --outline-variant: #444748;
+  --status-airworthy: #4ade80;
+  --status-static: #a1a1aa;
+  --status-stored: #fbbf24;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-lowest: var(--surface-lowest);
+  --color-surface-low: var(--surface-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-high: var(--surface-high);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-status-airworthy: var(--status-airworthy);
+  --color-status-static: var(--status-static);
+  --color-status-stored: var(--status-stored);
+
+  --font-display: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-radio-canada), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-red-hat-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

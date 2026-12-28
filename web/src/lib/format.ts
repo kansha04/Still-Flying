@@ -1,0 +1,299 @@
+// Shared formatters, label lookups, and map station coordinates.
+
+export type RegistryStatus = "faa_active" | "opensky_only" | "deregistered";
+
+export const ROLE_LABELS: Record<string, string> = {
+  passenger: "Passenger",
+  freighter: "Freighter",
+  convertible: "Convertible",
+  combi: "Combi",
+  military: "Military",
+  other: "Utility / Other",
+};
+
+export const SOURCE_LABELS: Record<string, string> = {
+  faa_master: "FAA Active Registry",
+  opensky: "OpenSky Aug 2025",
+  faa_dereg: "FAA Deregistered",
+};
+
+export function formatBuiltDate(builtDate: string | null | undefined): string {
+  if (!builtDate) return "—";
+  // FAA year_mfr is stored as YYYY-01-01; display only the year so we never fabricate Jan 1.
+  if (builtDate.endsWith("-01-01")) {
+    return builtDate.slice(0, 4);
+  }
+  return builtDate;
+}
+
+export function formatEventDate(value: Date | string | null | undefined): string {
+  if (!value) return "Date unknown";
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "Date unknown";
+  return d.toISOString().slice(0, 10);
+}
+
+export function isPrivateOwner(name: string | null | undefined): boolean {
+  return Boolean(name && name.startsWith("Privately owned"));
+}
+
+export function deriveRegistryStatus(flags: {
+  hasFaaMaster: boolean;
+  hasOpenSky: boolean;
+  hasFaaDereg: boolean;
+}): RegistryStatus {
+  if (flags.hasFaaMaster) return "faa_active";
+  if (flags.hasOpenSky) return "opensky_only";
+  return "deregistered";
+}
+
+export function statusLabel(status: RegistryStatus): string {
+  switch (status) {
+    case "faa_active":
+      return "FAA Active";
+    case "opensky_only":
+      return "OpenSky Listed";
+    case "deregistered":
+      return "FAA Deregistered";
+  }
+}
+
+export function classifyTypeCategory(
+  icao: string | null,
+  totalAirframes: number
+): ("civil" | "military" | "historic")[] {
+  const code = (icao || "").toUpperCase();
+  const militaryCodes = new Set([
+    "MG21",
+    "F4",
+    "F104",
+    "B52",
+    "B1",
+    "B2",
+    "LTNG",
+    "VULC",
+    "MOSQ",
+    "LANC",
+    "VC10",
+  ]);
+  const historicCodes = new Set([
+    "CONC",
+    "T144",
+    "JU52",
+    "TRIM",
+    "B377",
+    "COMT",
+    "S210",
+    "CONI",
+    "DC3",
+    "DC4",
+    "DC6",
+    "C46",
+    "L101",
+    "VC10",
+    "VULC",
+    "LANC",
+    "MOSQ",
+    "LTNG",
+  ]);
+
+  const tags: ("civil" | "military" | "historic")[] = [];
+  if (militaryCodes.has(code)) {
+    tags.push("military");
+  } else {
+    tags.push("civil");
+  }
+  if (historicCodes.has(code) || (totalAirframes > 0 && totalAirframes <= 60)) {
+    tags.push("historic");
+  }
+  return tags;
+}
+
+// Normalize mixed 2-letter ISO codes (FAA) and full country names (OpenSky)
+const COUNTRY_ALIASES: Record<string, string> = {
+  US: "United States",
+  USA: "United States",
+  "UNITED STATES": "United States",
+  "UNITED STATES OF AMERICA": "United States",
+  CA: "Canada",
+  CANADA: "Canada",
+  GB: "United Kingdom",
+  UK: "United Kingdom",
+  "UNITED KINGDOM": "United Kingdom",
+  DE: "Germany",
+  GERMANY: "Germany",
+  FR: "France",
+  FRANCE: "France",
+  AU: "Australia",
+  AUSTRALIA: "Australia",
+  RU: "Russia",
+  RUSSIA: "Russia",
+  "RUSSIAN FEDERATION": "Russia",
+  CN: "China",
+  CHINA: "China",
+  JP: "Japan",
+  JAPAN: "Japan",
+  MX: "Mexico",
+  MEXICO: "Mexico",
+  BR: "Brazil",
+  BRAZIL: "Brazil",
+  NL: "Netherlands",
+  NETHERLANDS: "Netherlands",
+  ES: "Spain",
+  SPAIN: "Spain",
+  IT: "Italy",
+  ITALY: "Italy",
+  CH: "Switzerland",
+  SWITZERLAND: "Switzerland",
+  SE: "Sweden",
+  SWEDEN: "Sweden",
+  PL: "Poland",
+  POLAND: "Poland",
+  UA: "Ukraine",
+  UKRAINE: "Ukraine",
+  AE: "United Arab Emirates",
+  "UNITED ARAB EMIRATES": "United Arab Emirates",
+  QA: "Qatar",
+  QATAR: "Qatar",
+  SA: "Saudi Arabia",
+  "SAUDI ARABIA": "Saudi Arabia",
+  ZA: "South Africa",
+  "SOUTH AFRICA": "South Africa",
+  CO: "Colombia",
+  COLOMBIA: "Colombia",
+  VE: "Venezuela",
+  VENEZUELA: "Venezuela",
+  AR: "Argentina",
+  ARGENTINA: "Argentina",
+  CL: "Chile",
+  CHILE: "Chile",
+  IR: "Iran",
+  IRAN: "Iran",
+  TR: "Turkey",
+  TURKEY: "Turkey",
+  KR: "South Korea",
+  "SOUTH KOREA": "South Korea",
+  "REPUBLIC OF KOREA": "South Korea",
+  IN: "India",
+  INDIA: "India",
+  ID: "Indonesia",
+  INDONESIA: "Indonesia",
+  NZ: "New Zealand",
+  "NEW ZEALAND": "New Zealand",
+  BE: "Belgium",
+  BELGIUM: "Belgium",
+  AT: "Austria",
+  AUSTRIA: "Austria",
+  IE: "Ireland",
+  IRELAND: "Ireland",
+  LU: "Luxembourg",
+  LUXEMBOURG: "Luxembourg",
+  SG: "Singapore",
+  SINGAPORE: "Singapore",
+  HK: "Hong Kong",
+  "HONG KONG": "Hong Kong",
+  TW: "Taiwan",
+  TAIWAN: "Taiwan",
+  TH: "Thailand",
+  THAILAND: "Thailand",
+  MY: "Malaysia",
+  MALAYSIA: "Malaysia",
+  PH: "Philippines",
+  PHILIPPINES: "Philippines",
+  KE: "Kenya",
+  KENYA: "Kenya",
+  NG: "Nigeria",
+  NIGERIA: "Nigeria",
+  EG: "Egypt",
+  EGYPT: "Egypt",
+  IL: "Israel",
+  ISRAEL: "Israel",
+  NO: "Norway",
+  NORWAY: "Norway",
+  DK: "Denmark",
+  DENMARK: "Denmark",
+  FI: "Finland",
+  FINLAND: "Finland",
+  CZ: "Czechia",
+  "CZECH REPUBLIC": "Czechia",
+  CZECHIA: "Czechia",
+  HU: "Hungary",
+  HUNGARY: "Hungary",
+  PT: "Portugal",
+  PORTUGAL: "Portugal",
+  GR: "Greece",
+  GREECE: "Greece",
+  KZ: "Kazakhstan",
+  KAZAKHSTAN: "Kazakhstan",
+  BY: "Belarus",
+  BELARUS: "Belarus",
+};
+
+export function normalizeCountry(raw: string | null | undefined): string {
+  if (!raw) return "Unknown";
+  const key = raw.trim().toUpperCase();
+  if (!key) return "Unknown";
+  return COUNTRY_ALIASES[key] ?? raw.trim();
+}
+
+// Approximate SVG projection coordinates on the 1000x500 Stitch architectural world map
+export const COUNTRY_MAP_COORDS: Record<
+  string,
+  { x: number; y: number; coordsLabel: string }
+> = {
+  "United States": { x: 205, y: 145, coordsLabel: "39.8° N, 98.6° W" },
+  Canada: { x: 215, y: 105, coordsLabel: "56.1° N, 106.3° W" },
+  Mexico: { x: 185, y: 195, coordsLabel: "23.6° N, 102.6° W" },
+  Colombia: { x: 262, y: 248, coordsLabel: "4.6° N, 74.1° W" },
+  Venezuela: { x: 280, y: 242, coordsLabel: "6.4° N, 66.6° W" },
+  Brazil: { x: 300, y: 315, coordsLabel: "14.2° S, 51.9° W" },
+  Argentina: { x: 278, y: 392, coordsLabel: "38.4° S, 63.6° W" },
+  Chile: { x: 258, y: 375, coordsLabel: "35.7° S, 71.5° W" },
+  "United Kingdom": { x: 462, y: 108, coordsLabel: "55.4° N, 3.4° W" },
+  Ireland: { x: 452, y: 110, coordsLabel: "53.1° N, 7.7° W" },
+  France: { x: 472, y: 128, coordsLabel: "46.2° N, 2.2° E" },
+  Spain: { x: 458, y: 145, coordsLabel: "40.5° N, 3.7° W" },
+  Portugal: { x: 448, y: 146, coordsLabel: "39.4° N, 8.2° W" },
+  Netherlands: { x: 482, y: 112, coordsLabel: "52.1° N, 5.3° E" },
+  Belgium: { x: 478, y: 117, coordsLabel: "50.5° N, 4.5° E" },
+  Luxembourg: { x: 482, y: 121, coordsLabel: "49.8° N, 6.1° E" },
+  Germany: { x: 496, y: 115, coordsLabel: "51.2° N, 10.5° E" },
+  Switzerland: { x: 490, y: 128, coordsLabel: "46.8° N, 8.2° E" },
+  Austria: { x: 508, y: 126, coordsLabel: "47.5° N, 14.6° E" },
+  Italy: { x: 502, y: 142, coordsLabel: "41.9° N, 12.6° E" },
+  Sweden: { x: 515, y: 88, coordsLabel: "60.1° N, 18.6° E" },
+  Norway: { x: 498, y: 86, coordsLabel: "60.5° N, 8.5° E" },
+  Denmark: { x: 496, y: 100, coordsLabel: "56.3° N, 9.5° E" },
+  Finland: { x: 534, y: 84, coordsLabel: "61.9° N, 25.7° E" },
+  Poland: { x: 520, y: 112, coordsLabel: "51.9° N, 19.1° E" },
+  Czechia: { x: 510, y: 118, coordsLabel: "49.8° N, 15.5° E" },
+  Hungary: { x: 520, y: 127, coordsLabel: "47.2° N, 19.5° E" },
+  Ukraine: { x: 552, y: 118, coordsLabel: "48.4° N, 31.2° E" },
+  Belarus: { x: 542, y: 105, coordsLabel: "53.7° N, 27.9° E" },
+  Greece: { x: 528, y: 150, coordsLabel: "39.1° N, 21.8° E" },
+  Turkey: { x: 558, y: 150, coordsLabel: "39.0° N, 35.2° E" },
+  Israel: { x: 562, y: 174, coordsLabel: "31.0° N, 34.9° E" },
+  Egypt: { x: 545, y: 188, coordsLabel: "26.8° N, 30.8° E" },
+  "Saudi Arabia": { x: 585, y: 196, coordsLabel: "23.9° N, 45.1° E" },
+  "United Arab Emirates": { x: 615, y: 194, coordsLabel: "23.4° N, 53.8° E" },
+  Qatar: { x: 604, y: 192, coordsLabel: "25.4° N, 51.2° E" },
+  Iran: { x: 612, y: 168, coordsLabel: "32.4° N, 53.7° E" },
+  Russia: { x: 685, y: 98, coordsLabel: "61.5° N, 105.3° E" },
+  Kazakhstan: { x: 645, y: 126, coordsLabel: "48.0° N, 66.9° E" },
+  India: { x: 695, y: 205, coordsLabel: "20.6° N, 79.0° E" },
+  China: { x: 765, y: 158, coordsLabel: "35.9° N, 104.2° E" },
+  "Hong Kong": { x: 792, y: 198, coordsLabel: "22.3° N, 114.2° E" },
+  Taiwan: { x: 810, y: 194, coordsLabel: "23.7° N, 121.0° E" },
+  "South Korea": { x: 822, y: 152, coordsLabel: "35.9° N, 127.8° E" },
+  Japan: { x: 852, y: 154, coordsLabel: "36.2° N, 138.3° E" },
+  Thailand: { x: 752, y: 222, coordsLabel: "15.9° N, 100.9° E" },
+  Malaysia: { x: 762, y: 250, coordsLabel: "4.2° N, 101.9° E" },
+  Singapore: { x: 768, y: 258, coordsLabel: "1.4° N, 103.8° E" },
+  Indonesia: { x: 792, y: 278, coordsLabel: "0.8° S, 113.9° E" },
+  Philippines: { x: 818, y: 222, coordsLabel: "12.9° N, 121.8° E" },
+  Australia: { x: 838, y: 360, coordsLabel: "25.3° S, 133.8° E" },
+  "New Zealand": { x: 912, y: 405, coordsLabel: "40.9° S, 174.9° E" },
+  "South Africa": { x: 525, y: 358, coordsLabel: "30.6° S, 22.9° E" },
+  Kenya: { x: 562, y: 268, coordsLabel: "0.0° N, 37.9° E" },
+  Nigeria: { x: 495, y: 242, coordsLabel: "9.1° N, 8.7° E" },
+};

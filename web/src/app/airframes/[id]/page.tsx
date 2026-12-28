@@ -1,0 +1,289 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Clock, Database, Globe, Radio } from "lucide-react";
+import { OperatorName, RoleBadge, StatusBadge } from "@/components/Badges";
+import {
+  formatBuiltDate,
+  formatEventDate,
+  SOURCE_LABELS,
+} from "@/lib/format";
+import { getAirframeDetail } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+export default async function AirframeDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const airframeId = Number(id);
+  if (!Number.isInteger(airframeId) || airframeId <= 0) notFound();
+
+  const data = await getAirframeDetail(airframeId);
+  if (!data) notFound();
+
+  const headline =
+    data.registration ??
+    (data.serialNumber ? `MSN ${data.serialNumber}` : `Airframe #${data.id}`);
+
+  const latestEvent = data.events[0] ?? null;
+  const activeSources = [
+    data.hasFaaMaster ? "FAA Active" : null,
+    data.hasOpenSky ? "OpenSky Aug 2025" : null,
+    data.hasFaaDereg ? "FAA Deregistered" : null,
+  ].filter(Boolean);
+
+  return (
+    <div className="flex flex-col gap-10">
+      {/* Contextual Back & Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
+        <Link
+          href={`/types/${data.typeId}`}
+          className="inline-flex items-center gap-2 text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-120"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>
+            Back to {data.manufacturer} {data.model} Registry
+          </span>
+        </Link>
+
+        <Link
+          href={`/explorer?type=${data.typeId}`}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded border border-outline-variant bg-surface-lowest text-on-surface text-[14px] font-medium hover:border-primary transition-colors duration-120 self-start sm:self-auto"
+        >
+          <Globe className="w-4 h-4" aria-hidden="true" />
+          <span>Locate fleet on global map</span>
+        </Link>
+      </div>
+
+      {/* Airframe Hero & Technical Specification Plate */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {data.registration && (
+              <span className="font-mono text-[12px] font-medium px-2.5 py-1 rounded-[2px] bg-surface-container text-on-surface">
+                REG: {data.registration}
+              </span>
+            )}
+            <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+              {data.serialNumber ? `MSN ${data.serialNumber}` : "MSN —"} · BUILT{" "}
+              {formatBuiltDate(data.builtDate)}
+            </span>
+            <span className="px-2.5 py-1 rounded-[2px] border border-outline-variant bg-surface-lowest">
+              <StatusBadge status={data.registryStatus} />
+            </span>
+            <RoleBadge role={data.role} />
+          </div>
+
+          <h1 className="font-display text-[36px] md:text-[44px] font-medium leading-[1.1] tracking-[-0.02em] text-on-surface">
+            {headline}
+          </h1>
+
+          <p className="text-[16px] leading-[24px] text-on-surface-variant max-w-prose">
+            {data.manufacturer} {data.model}
+            {data.variant ? ` (${data.variant})` : ""}
+            {data.operator
+              ? ` linked to ${data.operator.name}${data.operator.country !== "Unknown" ? ` (${data.operator.country})` : ""} in registry records.`
+              : " with no operator listed in current staging snapshots."}
+          </p>
+
+          <p className="text-[13px] text-on-surface-variant border-l-2 border-outline-variant pl-4">
+            Built-as role reflects the variant&apos;s factory configuration.
+            Registry entries may lag real-world retirements, conversions, or
+            storage.
+          </p>
+        </div>
+
+        {/* Technical Specification Plate */}
+        <aside className="lg:col-span-5 rounded border border-outline-variant bg-surface-lowest overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-outline-variant bg-surface-low flex items-center justify-between">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+              Airframe Specification Plate
+            </h2>
+            <span className="font-mono text-[12px] text-on-surface">
+              ICAO: {data.icaoTypeCode ?? "—"}
+            </span>
+          </div>
+          <dl className="divide-y divide-outline-variant">
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Registration
+              </dt>
+              <dd className="font-mono text-[13px] tabular-nums text-on-surface">
+                {data.registration ?? "—"}
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Serial / MSN
+              </dt>
+              <dd className="font-mono text-[13px] tabular-nums text-on-surface">
+                {data.serialNumber ?? "—"}
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                ICAO24 Hex
+              </dt>
+              <dd className="font-mono text-[13px] tabular-nums text-on-surface">
+                {data.icao24Hex ?? "—"}
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Variant (Built-as)
+              </dt>
+              <dd className="flex items-center gap-2">
+                <span className="font-mono text-[13px] text-on-surface">
+                  {data.variant ?? "—"}
+                </span>
+                <RoleBadge role={data.role} />
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Built Year
+              </dt>
+              <dd className="font-mono text-[13px] tabular-nums text-on-surface">
+                {formatBuiltDate(data.builtDate)}
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Operator / Custodian
+              </dt>
+              <dd className="text-[14px] text-right">
+                <OperatorName name={data.operator?.name} />
+              </dd>
+            </div>
+            <div className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <dt className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Country / Codes
+              </dt>
+              <dd className="font-mono text-[13px] text-on-surface text-right">
+                {data.operator?.country ?? "—"}
+                {data.operator?.icaoCode ? ` · ${data.operator.icaoCode}` : ""}
+                {data.operator?.iataCode ? ` / ${data.operator.iataCode}` : ""}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      {/* Telemetry & Confidence Strip */}
+      <section
+        aria-label="Registry telemetry"
+        className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+      >
+        <article className="p-6 rounded border border-outline-variant bg-surface-lowest flex flex-col justify-between gap-3">
+          <header className="flex items-center justify-between">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+              Latest Registry Event
+            </h2>
+            <Clock
+              className="w-4 h-4 text-on-surface-variant"
+              aria-hidden="true"
+            />
+          </header>
+          <div className="flex flex-col gap-1">
+            <p className="font-display text-[28px] font-medium tabular-nums text-on-surface">
+              {latestEvent ? formatEventDate(latestEvent.occurredAt) : "—"}
+            </p>
+            <p className="text-[14px] text-on-surface-variant">
+              {latestEvent
+                ? `${latestEvent.status} · ${SOURCE_LABELS[latestEvent.source] ?? latestEvent.source}`
+                : "No events recorded"}
+            </p>
+          </div>
+        </article>
+
+        <article className="p-6 rounded border border-outline-variant bg-surface-lowest flex flex-col justify-between gap-3">
+          <header className="flex items-center justify-between">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+              Source Coverage
+            </h2>
+            <Database
+              className="w-4 h-4 text-on-surface-variant"
+              aria-hidden="true"
+            />
+          </header>
+          <div className="flex flex-col gap-1">
+            <p className="font-display text-[28px] font-medium tabular-nums text-on-surface">
+              {activeSources.length}{" "}
+              {activeSources.length === 1 ? "Source" : "Sources"}
+            </p>
+            <p className="text-[14px] text-on-surface-variant">
+              {activeSources.join(" · ") || "None"}
+            </p>
+          </div>
+        </article>
+
+        <article className="p-6 rounded border border-dashed border-outline-variant bg-surface-low/50 flex flex-col justify-between gap-3">
+          <header className="flex items-center justify-between">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+              Estimated Current Use
+            </h2>
+            <Radio
+              className="w-4 h-4 text-on-surface-variant"
+              aria-hidden="true"
+            />
+          </header>
+          <div className="flex flex-col gap-1">
+            <p className="font-display text-[22px] font-medium text-on-surface">
+              Planned (Week 3)
+            </p>
+            <p className="text-[13px] text-on-surface-variant">
+              Live ADS-B last-seen telemetry and operational status estimation
+              will appear here separately from built-as role.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      {/* Provenance & Registry History Timeline */}
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-[24px] font-medium text-on-surface">
+            Registry &amp; Provenance History
+          </h2>
+          <span className="font-mono text-[12px] text-on-surface-variant">
+            {data.events.length} {data.events.length === 1 ? "EVENT" : "EVENTS"}
+          </span>
+        </div>
+
+        <div className="rounded border border-outline-variant bg-surface-lowest divide-y divide-outline-variant">
+          {data.events.length === 0 ? (
+            <div className="p-5 text-[14px] text-on-surface-variant">
+              No status events recorded for this airframe.
+            </div>
+          ) : (
+            data.events.map((ev, idx) => (
+              <div
+                key={ev.id}
+                className="p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-baseline"
+              >
+                <span
+                  className={`md:col-span-2 font-mono text-[13px] tabular-nums ${
+                    idx === 0 ? "text-secondary font-medium" : "text-on-surface"
+                  }`}
+                >
+                  {formatEventDate(ev.occurredAt)}
+                </span>
+                <span className="md:col-span-3 font-mono text-[12px] uppercase text-on-surface">
+                  {ev.status}
+                </span>
+                <span className="md:col-span-3 text-[14px] font-medium text-on-surface">
+                  {SOURCE_LABELS[ev.source] ?? ev.source}
+                </span>
+                <span className="md:col-span-4 font-mono text-[12px] text-on-surface-variant">
+                  {ev.notes ?? "—"}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
