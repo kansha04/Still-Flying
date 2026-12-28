@@ -61,9 +61,9 @@ Schema `public`, 8 tables:
 | `raw_opensky_aircraft` | OpenSky Aug 2025 snapshot (all `TEXT` + `loaded_at`) | 616,675 |
 | `aircraft_types` | Curated types table (seeded from `aircraft_types.csv`) | **52** |
 | `type_map` | Normalized exact-match mappings (loaded from `pipeline/mappings/type_map.csv`) | **503** |
-| `operators` | Core table (organizations + privacy-sanitized private owners) | **2,004** |
-| `airframes` | Core table (**40 / 52** `aircraft_types` populated via `dedup_key`) | **10,053** |
-| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **13,403** |
+| `operators` | Core table (organizations + privacy-sanitized private owners) | **3,481** |
+| `airframes` | Core table (**48 / 52** `aircraft_types` populated — 100% of mappable types) | **16,139** |
+| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **20,516** |
 
 **Verified gotchas in the DB:**
 - **`aircraft_types`:** **52** rows (`B721` at `id=64` and `B742` added from `aircraft_types.csv`; the leftover `X-59` test row `id=1` has been removed).
@@ -157,7 +157,8 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
 11. ~~**Batch 3 (9 types):**~~ Done — mapped **A380-800, A340-600, A340-300, Dash 7, F-104, F-4, CV-580, C-46, Saab 340** (`type_map`: 399 rows; **25/52** types populated; **5,847 airframes, 1,420 operators, 7,007 status_events**; 49/49 pytest passing, idempotent).
 12. ~~**Serial-normalization polish + Batch 4 (11 rare/classic types):**~~ Done — `normalize_serial` strips `340[AB]-?`, `188[AC]-?`, and leading zeros (collapsing **138 dupes**: `SF34` 575→455, `L188` 176→167, `A388` 263→258, etc.). Mapped **Ju 52, Ford Trimotor, Boeing 377, Comet, Caravelle, An-2, An-12, Lightning, Vulcan, Mosquito, Lancaster** (`type_map`: **503 rows**; **36/52** populated; **6,926 airframes, 1,619 operators, 8,303 status_events**; 49/49 pytest passing, idempotent).
 13. ~~**Batch 5 (Boeing 747-400, 757-200, 767-300, 707):**~~ Done — extended `pipeline/classify_747.py` to `B744` (**163/163** FAA, **276/277** OS) and added `pipeline/classify_boeing.py` for `B752`, `B763`, `B701`/`B703` (100% FAA & real OS coverage). Core DB crossed 10k: **40/52** populated, **10,053 airframes, 2,004 operators, 13,403 status_events**; **79/79** pytest passing, idempotent.
-14. **Remaining 8 mappable families (Batch 6):** `DC-8`, `DC-9`, `MD-80`, `BAe 146 / Avro RJ`, `DC-3`, `DC-4`, `DC-6`, and `Constellation` (plus `B52`/`B1` blank-only in OS, `B2`/`T144` with 0 rows).
+14. ~~**Batch 6 (final 8 mappable families):**~~ Done — added manufacturer-gated `pipeline/classify_classic.py` + `pipeline/tests/test_classify_classic.py` and ICAO range expansion (`DC81–DC87`, `DC91–DC95`) in `pipeline/build_airframes.py`, mapping **DC-8, DC-9, MD-80, BAe 146 / Avro RJ, DC-3, DC-4, DC-6, Constellation**. Core DB now holds **16,139 airframes, 3,481 operators, 20,516 status_events** across **48/52** types (100% of mappable types; only `Tu-144`, `B-2`, and blank-model-only `B-52`/`B-1B` remain at 0); **125/125** pytest passing, verified idempotent.
+15. **Next phase (Week 3):** build `web/` UI (Google Stitch / `docs/WEB_UI_PLAN.md`), add estimated current-use status logic (OpenSky last-seen API + operator heuristics), and set up scheduled pipeline runs.
 
 ---
 

@@ -11,6 +11,7 @@ sys.path.insert(0, str(REPO_ROOT / "pipeline"))
 from classify_727 import classify as classify_727  # noqa: E402
 from classify_747 import classify as classify_747  # noqa: E402
 from classify_boeing import classify as classify_boeing  # noqa: E402
+from classify_classic import classify as classify_classic  # noqa: E402
 from config import get_config  # noqa: E402
 from connect import connect  # noqa: E402
 
@@ -241,7 +242,8 @@ def resolve_match(source: str, mfr: str, mdl: str, type_map: dict):
         if "757" in norm_mdl or "767" in norm_mdl or "707" in norm_mdl:
             return classify_boeing(norm_mdl)
 
-    return None
+    # Batch 6: Douglas DC-3/4/6/8/9, MD-80, BAe 146 / Avro RJ, Constellation (manufacturer-gated)
+    return classify_classic(norm_mfr, norm_mdl)
 
 
 def _pick_dedup_key(
@@ -342,6 +344,13 @@ def load_reference_maps(conn):
         cur.execute("SELECT id, icao_type_code FROM aircraft_types WHERE icao_type_code IS NOT NULL")
         type_ids = {}
         for type_id, raw_code in cur.fetchall():
+            # Expand ICAO ranges like "DC81–DC87" into DC81, DC82, ..., DC87
+            rng = re.fullmatch(r"\s*([A-Z]+)(\d+)\s*–\s*\1(\d+)\s*", raw_code.upper())
+            if rng:
+                prefix, start, end = rng.group(1), int(rng.group(2)), int(rng.group(3))
+                for n in range(start, end + 1):
+                    type_ids[f"{prefix}{n}"] = type_id
+                continue
             for part in re.split(r"[/–]", raw_code):
                 part = part.strip().upper()
                 if part:

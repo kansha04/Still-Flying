@@ -81,3 +81,9 @@ Foreign Aircraft
   - `767-300`: **83/83** FAA, **212/212** real OpenSky (`C-767` → `military`; `ER`/`(W)` handled; `F`/`BCF`/`BDSF`/`SF` incl. `F(ER)` → `freighter`). Mistagged `Bell 429`, `Cessna 525`, `Sonex Legacy`, `SGS 1-26E`, and `"BOEING (VARIOUS 767 777 787 MODELS)"` excluded.
   - `707`: **79/79** FAA, **24/24** OpenSky (`KC-707`, `E-8C`, `TE-8A` → `military`; `707-1XX`/`2XX` → `B701`; `707-3XX`/`4XX`/`700C` → `B703`).
 - **Count check:** `757-200` = **988** (matches ~994 built across -200/-200PF/-200M), `767-300` = **987** (1,000+ built), `747-400` = **595** (694 built), `707` = **557** (865 built).
+
+## Batch 6 Notes (DC-8, DC-9, MD-80, BAe 146 / Avro RJ, DC-3, DC-4, DC-6, Constellation)
+- **Added manufacturer-gated `pipeline/classify_classic.py`** (+ 46 tests in `pipeline/tests/test_classify_classic.py`) and expanded ICAO range parsing (`DC81–DC87`, `DC91–DC95`) in `pipeline/build_airframes.py`.
+- **Why manufacturer gating matters here:** Short model strings like `RJ-32`, `C-97` (Boeing Stratofreighter), `EMD8R9`, and `EMB-500` (mistagged `B461` in OpenSky) collide with homebuilts or other types if matched without manufacturer checks.
+- **Count check (all 8 under real-world production totals):** `DC-3` **2,027**, `MD-80` **1,103** (1,191 built), `DC-9` **806** (976 built), `DC-6` **529** (704 built), `DC-4` **522** (1,241 built), `DC-8` **494** (556 built), `Constellation` **312** (856 built), `BAe 146 / Avro RJ` **293** (394 built).
+- **Catalog complete (`48 / 52` populated):** The only 4 remaining types with 0 mapped airframes are `Tu-144` (0 raw rows), `B-2 Spirit` (0 raw rows), `B-52 Stratofortress` (59 blank-model OpenSky rows), and `B-1B Lancer` (7 blank-model OpenSky rows).
