@@ -60,10 +60,10 @@ Schema `public`, 8 tables:
 | `raw_faa_acftref` | FAA make/model lookup (`ACFTREF.txt`, all `TEXT` + `loaded_at`) | 94,113 |
 | `raw_opensky_aircraft` | OpenSky Aug 2025 snapshot (all `TEXT` + `loaded_at`) | 616,675 |
 | `aircraft_types` | Curated types table (seeded from `aircraft_types.csv`) | **52** |
-| `type_map` | Normalized exact-match mappings (loaded from `pipeline/mappings/type_map.csv`) | **110** |
-| `operators` | Core table (organizations + privacy-sanitized private owners) | **704** |
-| `airframes` | Core table (hero types reconciled via `dedup_key`; `operator_id` nullable; `variant`/`role` added) | **2,673** |
-| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **2,976** |
+| `type_map` | Normalized exact-match mappings (loaded from `pipeline/mappings/type_map.csv`) | **218** |
+| `operators` | Core table (organizations + privacy-sanitized private owners) | **924** |
+| `airframes` | Core table (16 type rows / 15 families reconciled via `dedup_key`; `operator_id` nullable) | **3,962** |
+| `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **4,870** |
 
 **Verified gotchas in the DB:**
 - **`aircraft_types`:** **52** rows (`B721` at `id=64` and `B742` added from `aircraft_types.csv`; the leftover `X-59` test row `id=1` has been removed).
@@ -153,7 +153,8 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
 7. ~~**Unmapped-candidates query**~~ Done — `queries/unmapped_candidates.sql` (covers all 7 hero families; uses `manufacturer_name` for OpenSky and avoids `%A 310%` matching Cessna 310).
 8. ~~**Map the remaining hero types**~~ Done — all 7 hero types covered: DC-10, VC10, L-1011, MiG-21, and A310 mapped in `type_map.csv` (0 real unmapped spellings left); 727 covered by `pipeline/classify_727.py`; 747-200 covered by `pipeline/classify_747.py` (78/78 FAA, 37/38 OpenSky — only blank `('', '')` left) plus `E-4B`/`VC-25A` overrides. Next: map the rest of the curated list in batches of ~10, and build the airframe/operator transform pipeline (`pipeline/`).
 9. ~~**Airframe builder (hero types):**~~ Done — `migrations/core_schema_updates.sql` fixed `occured_at` → `occurred_at`, made `operators.country` and `airframes.operator_id` nullable, added `variant`/`role`/`dedup_key`, and enforced idempotency via unique constraints. `pipeline/build_airframes.py` populates **2,673 airframes, 704 operators, 2,976 status_events** (verified 0 new events on re-run; privacy-filters FAA individuals).
-10. **Next up:** map the remaining ~44 curated types in batches of ~10 (re-running `build_airframes.py` picks them up automatically), add Week 3 estimated status logic (last-seen API / operator heuristics), or start the Next.js UI in `/web`.
+10. ~~**Batch 2 (8 types + Web UI plan):**~~ Done — mapped **MD-11, MD-90, A300 (`A30B`/`A306`), Concorde, L-188 Electra, Fokker 70, Fokker 100**, and **747-8** (via extended `classify_747.py`). Core DB now holds **3,962 airframes, 924 operators, 4,870 status_events** (49/49 pytest passing, verified idempotent). Design system & plan saved in [`WEB_UI_PLAN.md`](WEB_UI_PLAN.md).
+11. **Next up:** scaffold Milestone 1 of `web/` per `docs/WEB_UI_PLAN.md`, and continue mapping remaining curated types (e.g. `747-400`, `707`, `DC-8`, `DC-9`, `MD-80`, `757-200`, `767-300`, `A340`, `A380`).
 
 ---
 

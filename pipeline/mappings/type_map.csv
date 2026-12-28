@@ -109,3 +109,111 @@ opensky,AIRBUS INDUSTRIE,A310-308 (AIRBUS),A310,A310-308,passenger,
 opensky,AIRBUS INDUSTRIE,A310-324,A310,A310-324,passenger,
 opensky,BOEING,E-4B,B742,E-4B,military,USAF airborne command post (747-200B derivative)
 opensky,BOEING,VC-25A,B742,VC-25A,military,USAF presidential transport (747-200B derivative)
+faa,BOEING CO,MD-11F,MD11,MD-11F,freighter,freighter
+faa,MCDONNELL DOUGLAS,MD-11,MD11,MD-11,passenger,
+faa,MCDONNELL DOUGLAS,MD-11F,MD11,MD-11F,freighter,freighter
+opensky,BOEING CO,MD-11F,MD11,MD-11F,freighter,freighter
+opensky,MCDONNELL DOUGLAS,MCDONNELL DOUGLAS MD-11 F,MD11,MD-11F,freighter,freighter
+opensky,MCDONNELL DOUGLAS,MD-11,MD11,MD-11,passenger,
+opensky,MCDONNELL DOUGLAS,MD-11 F,MD11,MD-11F,freighter,freighter
+opensky,MCDONNELL DOUGLAS,MD-11F,MD11,MD-11F,freighter,freighter
+faa,BOEING,MD-90-30,MD90,MD-90-30,passenger,
+faa,MCDONNELL DOUGLAS,MD-90,MD90,MD-90,passenger,
+faa,MCDONNELL DOUGLAS,MD-90-30,MD90,MD-90-30,passenger,
+opensky,BOEING,MD-90-30,MD90,MD-90-30,passenger,
+opensky,MCDONNELL DOUGLAS,MD-90 30,MD90,MD-90-30,passenger,
+opensky,MCDONNELL DOUGLAS,MD-90-30,MD90,MD-90-30,passenger,
+faa,BAE/SNIAS,CONCORDE TYPE 1,CONC,Concorde,passenger,supersonic transport
+faa,LOCKHEED,188A,L188,L-188A,passenger,
+faa,LOCKHEED,188C,L188,L-188C,passenger,
+opensky,LOCKHEED,188A,L188,L-188A,passenger,
+opensky,LOCKHEED,188C,L188,L-188C,passenger,
+opensky,LOCKHEED,L-188C,L188,L-188C,passenger,
+opensky,LOCKHEED - CALIFORNIA COMPANY,188C (LOCKHEED),L188,L-188C,passenger,
+opensky,LOCKHEED AIRCRAFT CORPORATION,188A (LOCKHEED),L188,L-188A,passenger,
+opensky,LOCKHEED AIRCRAFT CORPORATION,188C (LOCKHEED),L188,L-188C,passenger,
+opensky,LOCKHEED-CALIFORNIA COMPANY,188A (LOCKHEED),L188,L-188A,passenger,
+faa,FOKKER,F.28 MK 0070,F70,Fokker 70,passenger,
+opensky,,FOKKER 70,F70,Fokker 70,passenger,blank manufacturer_name in OpenSky
+opensky,,FOKKER F70,F70,Fokker 70,passenger,blank manufacturer_name in OpenSky
+opensky,FOKKER,F70,F70,Fokker 70,passenger,
+opensky,FOKKER,F70 ER,F70,Fokker 70 ER,passenger,
+opensky,FOKKER,FOKKER F70,F70,Fokker 70,passenger,
+opensky,FOKKER AIRCRAFT B.V.,F28 MK0070,F70,Fokker 70,passenger,
+opensky,FOKKER AIRCRAFT B.V.,F28MK070,F70,Fokker 70,passenger,
+faa,FOKKER,F.28 MK 0100,F100,Fokker 100,passenger,
+opensky,,FOKKER 100,F100,Fokker 100,passenger,blank manufacturer_name in OpenSky
+opensky,FOKKER,100 (F28-0100),F100,Fokker 100,passenger,
+opensky,FOKKER,F100,F100,Fokker 100,passenger,
+opensky,FOKKER,FOKKER F100,F100,Fokker 100,passenger,
+opensky,FOKKER,FOKKER F28-0100,F100,Fokker 100,passenger,
+opensky,FOKKER AIRCRAFT,F28 MK100,F100,Fokker 100,passenger,
+opensky,FOKKER AIRCRAFT B.V.,F28 MARK 0100,F100,Fokker 100,passenger,
+opensky,FOKKER AIRCRAFT B.V.,F28 MK 0100,F100,Fokker 100,passenger,
+opensky,FOKKER AIRCRAFT B.V.,F28MK0100,F100,Fokker 100,passenger,
+faa,AIRBUS,A300 B4-103,A30B,A300B4-103,passenger,
+faa,AIRBUS,A300 B4-622,A306,A300-622,passenger,
+faa,AIRBUS,A300 B4-622R,A306,A300-622R,passenger,
+faa,AIRBUS,A300 F4-605R,A306,A300F4-605R,freighter,freighter
+faa,AIRBUS,A300 F4-622R,A306,A300F4-622R,freighter,freighter
+faa,AIRBUS,A300-600R,A306,A300-600R,passenger,
+faa,AIRBUS,A300C4-203,A30B,A300C4-203,convertible,convertible
+faa,AIRBUS INDUSTRIE,A300 B2-1C,A30B,A300B2-1C,passenger,
+faa,AIRBUS INDUSTRIE,A300 B2K-3C,A30B,A300B2K-3C,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4,A30B,A300B4,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-103,A30B,A300B4-103,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-203,A30B,A300B4-203,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-2C,A30B,A300B4-2C,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-601,A306,A300-601,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-605R,A306,A300-605R,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-622,A306,A300-622,passenger,
+faa,AIRBUS INDUSTRIE,A300 B4-622R,A306,A300-622R,passenger,
+faa,AIRBUS INDUSTRIE,A300 F4-605R,A306,A300F4-605R,freighter,freighter
+faa,AIRBUS INDUSTRIE,A300 F4-622R,A306,A300F4-622R,freighter,freighter
+faa,AIRBUS INDUSTRIE,A300-600,A306,A300-600,passenger,
+faa,AIRBUS INDUSTRIE,A300-600R,A306,A300-600R,passenger,
+faa,AIRBUS INDUSTRIE,A300-605R,A306,A300-605R,passenger,
+faa,AIRBUS INDUSTRIE,A300F4-203,A30B,A300F4-203,freighter,freighter
+opensky,,A300F4-605,A306,A300F4-605,freighter,blank manufacturer_name in OpenSky
+opensky,,A300F4-605R,A306,A300F4-605R,freighter,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300 B4-203,A30B,A300B4-203,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-103(F),A30B,A300B4-103F,freighter,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-203(F),A30B,A300B4-203F,freighter,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-603,A306,A300-603,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-605R,A306,A300-605R,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-605R(F),A306,A300-605RF,freighter,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300B4-622R(F),A306,A300-622RF,freighter,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A300F4-605R,A306,A300F4-605R,freighter,blank manufacturer_name in OpenSky
+opensky,AIRBUS,A-300-605R,A306,A300-605R,passenger,
+opensky,AIRBUS,A-300B4-203 /F,A30B,A300B4-203F,freighter,freighter
+opensky,AIRBUS,A300 B2-203,A30B,A300B2-203,passenger,
+opensky,AIRBUS,A300 B4-103F,A30B,A300B4-103F,freighter,freighter
+opensky,AIRBUS,A300 B4-203,A30B,A300B4-203,passenger,
+opensky,AIRBUS,A300 B4-203F,A30B,A300B4-203F,freighter,freighter
+opensky,AIRBUS,A300 B4-603,A306,A300-603,passenger,
+opensky,AIRBUS,A300 B4-605R,A306,A300-605R,passenger,
+opensky,AIRBUS,A300 B4-605RF,A306,A300-605RF,freighter,freighter
+opensky,AIRBUS,A300 B4-622,A306,A300-622,passenger,
+opensky,AIRBUS,A300 B4-622R,A306,A300-622R,passenger,
+opensky,AIRBUS,A300 B4-622RF,A306,A300-622RF,freighter,freighter
+opensky,AIRBUS,A300 C4-605R,A306,A300C4-605R,convertible,convertible
+opensky,AIRBUS,A300 C4-620,A306,A300C4-620,convertible,convertible
+opensky,AIRBUS,A300 F4-605R,A306,A300F4-605R,freighter,freighter
+opensky,AIRBUS,A300 F4-622R,A306,A300F4-622R,freighter,freighter
+opensky,AIRBUS,A300 F4-622RF,A306,A300F4-622RF,freighter,freighter
+opensky,AIRBUS,A300B4-622R(F),A306,A300-622RF,freighter,freighter
+opensky,AIRBUS,A300F4-622R,A306,A300F4-622R,freighter,freighter
+opensky,AIRBUS,AIRBUS A300 B4-605R,A306,A300-605R,passenger,
+opensky,AIRBUS,AIRBUS A300 B4-622RF,A306,A300-622RF,freighter,freighter
+opensky,AIRBUS,AIRBUS A300 C4-605R,A306,A300C4-605R,convertible,convertible
+opensky,AIRBUS INDUSTRIE,300B4-203F,A30B,A300B4-203F,freighter,freighter
+opensky,AIRBUS INDUSTRIE,300C4-203,A30B,A300C4-203,convertible,convertible
+opensky,AIRBUS INDUSTRIE,300C4-203(F),A30B,A300C4-203F,freighter,freighter
+opensky,AIRBUS INDUSTRIE,A300 B4-203,A30B,A300B4-203,passenger,
+opensky,AIRBUS INDUSTRIE,A300 B4-605R,A306,A300-605R,passenger,
+opensky,AIRBUS INDUSTRIE,A300 B4-622,A306,A300-622,passenger,
+opensky,AIRBUS INDUSTRIE,A300 B4-622R,A306,A300-622R,passenger,
+opensky,AIRBUS INDUSTRIE,A300 F4-605R,A306,A300F4-605R,freighter,freighter
+opensky,AIRBUS INDUSTRIE,A300 F4-622R,A306,A300F4-622R,freighter,freighter
+opensky,AIRBUS INDUSTRIE,A300B4-622R,A306,A300-622R,passenger,
+opensky,AIRBUS INDUSTRIE,A300F4-605R,A306,A300F4-605R,freighter,freighter

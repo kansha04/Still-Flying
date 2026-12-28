@@ -220,7 +220,7 @@ def resolve_match(source: str, mfr: str, mdl: str, type_map: dict):
         return classify_727(norm_mdl)
     if norm_mdl and ("747" in norm_mdl or norm_mdl in ("E-4B", "VC-25A")) and "BOEING" in norm_mfr:
         return classify_747(norm_mdl)
-    if source == "opensky" and not norm_mfr and norm_mdl and "747" in norm_mdl:
+    if source == "opensky" and not norm_mfr and norm_mdl and ("747" in norm_mdl or norm_mdl == "B748F"):
         return classify_747(norm_mdl)
 
     return None

@@ -51,3 +51,11 @@ Counts queried from `raw_opensky_aircraft` (by typecode), `raw_faa_master` (acti
 > [!note] 
 Foreign Aircraft
 > Vickers VC10 was previously noted as having 0 FAA records, but `raw_faa_master` actually contains all 4 airframes under `AEROVISION LLC` (`N147ZA`, `N148ZA`, `N150ZA`, `N241ZD`). MiG-21 FAA counts use model name matching (`MIG 21%` / `MIG-21%`) across `raw_faa_acftref`.*
+
+
+## Batch 2 Notes (MD-11, MD-90, A300, Concorde, L-188, Fokker 70/100, 747-8)
+- **A300 false positives:** `STARDUSTER SA300` / `STARDUSTER TOO SA300` (homebuilt biplane), `EXTRA EA-300`, and `CAMERON A-300` (balloon) match `%A300%` / `%A-300%` unless filtered by Airbus manufacturer. `A300 B4-608ST` Beluga (`A3ST`) is excluded from `A306`.
+- **MD-90 false positives:** OpenSky matches `MD-900`/`MD-902` Explorer helicopters and `IL-76 MD-90A` unless filtered to McDonnell Douglas / Boeing.
+- **L-188 Electra serial quirk:** Reconciled count is **176** vs. 170 built due to inconsistent serial formatting across FAA/OpenSky (e.g. `188A1123` vs `188C-1078` on `N5538`, `1091` vs `188C1080` on `N5539`, and `188A-XXXX` vs bare `XXXX` serials).
+- **Fokker 100 false positives:** FAA `F.27MK 100` (F27 turboprop) and `F.28 MK 1000` (F28 Fellowship) are excluded; only `F.28 MK 0100` maps to `F100`.
+- **747-8 (`B748`):** Extended `pipeline/classify_747.py` to handle both `B742` and `B748` (`101/101` FAA matched, `79/80` OpenSky matched; only blank `('', '')` unmatched). Note reconciled count is **159** vs. 155 production units — worth checking for serial prefix mismatches in a later pass.
