@@ -10,6 +10,7 @@ sys.path.insert(0, str(REPO_ROOT / "pipeline"))
 
 from classify_727 import classify as classify_727  # noqa: E402
 from classify_747 import classify as classify_747  # noqa: E402
+from classify_boeing import classify as classify_boeing  # noqa: E402
 from config import get_config  # noqa: E402
 from connect import connect  # noqa: E402
 
@@ -224,12 +225,21 @@ def resolve_match(source: str, mfr: str, mdl: str, type_map: dict):
     if exact:
         return exact
 
-    if norm_mdl and "727" in norm_mdl and "BOEING" in norm_mfr:
+    is_boeing = "BOEING" in norm_mfr or "BEOING" in norm_mfr
+    if norm_mdl and "727" in norm_mdl and is_boeing:
         return classify_727(norm_mdl)
-    if norm_mdl and ("747" in norm_mdl or norm_mdl in ("E-4B", "VC-25A")) and "BOEING" in norm_mfr:
+    if norm_mdl and ("747" in norm_mdl or norm_mdl in ("E-4B", "VC-25A", "B744", "B744F", "B748F")) and is_boeing:
         return classify_747(norm_mdl)
-    if source == "opensky" and not norm_mfr and norm_mdl and ("747" in norm_mdl or norm_mdl == "B748F"):
-        return classify_747(norm_mdl)
+    if norm_mdl and is_boeing and (
+        "757" in norm_mdl or "767" in norm_mdl or "707" in norm_mdl
+        or norm_mdl.startswith(("C-32", "C-23B", "E-8", "TE-8", "KC-707"))
+    ):
+        return classify_boeing(norm_mdl)
+    if source == "opensky" and not norm_mfr and norm_mdl:
+        if "747" in norm_mdl or norm_mdl in ("B744F", "B748F"):
+            return classify_747(norm_mdl)
+        if "757" in norm_mdl or "767" in norm_mdl or "707" in norm_mdl:
+            return classify_boeing(norm_mdl)
 
     return None
 

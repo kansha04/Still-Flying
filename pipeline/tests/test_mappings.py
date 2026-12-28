@@ -11,6 +11,7 @@ sys.path.insert(0, str(REPO_ROOT / "pipeline"))
 
 from classify_727 import classify as classify_727  # noqa: E402
 from classify_747 import classify as classify_747  # noqa: E402
+from classify_boeing import classify as classify_boeing  # noqa: E402
 from config import get_config  # noqa: E402
 from connect import connect  # noqa: E402
 
@@ -170,9 +171,48 @@ def test_classify_727(raw_model, expected):
         ("BOEING 747-87U(F)", ("B748", "747-8F", "freighter")),
         ("BOEING 747-8Z5 (BBJ)", ("B748", "747-8 BBJ", "passenger")),
         ("747 8H0 BBJ", ("B748", "747-8 BBJ", "passenger")),
-        ("747-400", None),
+        ("747-400", ("B744", "747-400", "passenger")),
+        ("747-400D", ("B744", "747-400D", "passenger")),
+        ("747-400M", ("B744", "747-400M", "combi")),
+        ("747 406 SCD", ("B744", "747-400M", "combi")),
+        ("747 446FSCD", ("B744", "747-400F", "freighter")),
+        ("BOEING 747-412(BCF)", ("B744", "747-400F", "freighter")),
+        ("BOEING 747-433(BDSF)", ("B744", "747-400F", "freighter")),
+        ("BOEING 747-467ER(F)", ("B744", "747-400F", "freighter")),
+        ("BOIENG 747-4H6F", ("B744", "747-400F", "freighter")),
+        ("B747- 446(F)", ("B744", "747-400F", "freighter")),
+        ("B744", ("B744", "747-400", "passenger")),
+        ("747-300", None),
         ("", None),
     ],
 )
 def test_classify_747(raw_model, expected):
     assert classify_747(raw_model) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw_model", "expected"),
+    [
+        ("757-200 SERIES", ("B752", "757-200", "passenger")),
+        ("757 222/W", ("B752", "757-200", "passenger")),
+        ("757-23APF", ("B752", "757-200F", "freighter")),
+        ("757-26A /PCF", ("B752", "757-200F", "freighter")),
+        ("757-2F8CB", ("B752", "757-200CB", "combi")),
+        ("757 2F8C", ("B752", "757-200CB", "combi")),
+        ("C-32A", ("B752", "C-32", "military")),
+        ("767-323ER", ("B763", "767-300ER", "passenger")),
+        ("767-33AER (W)", ("B763", "767-300ER", "passenger")),
+        ("BOEING 767-323(ER)(BCF)", ("B763", "767-300F", "freighter")),
+        ("BOEING 767-3JHF(ER)", ("B763", "767-300F", "freighter")),
+        ("BOEING C-767", ("B763", "C-767", "military")),
+        ("707-138B", ("B701", "707-100B", "passenger")),
+        ("707-323C", ("B703", "707-300C", "convertible")),
+        ("707-436", ("B703", "707-400", "passenger")),
+        ("KC-707 3J6C", ("B703", "KC-707", "military")),
+        ("TE-8A JOINT STARS", ("B703", "E-8", "military")),
+        ("757-300", None),
+        ("767-200ER", None),
+    ],
+)
+def test_classify_boeing(raw_model, expected):
+    assert classify_boeing(raw_model) == expected

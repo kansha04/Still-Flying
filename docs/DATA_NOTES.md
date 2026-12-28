@@ -73,3 +73,11 @@ Foreign Aircraft
 - **Blank-only OpenSky military types:** `B-52` (59 rows) and `B-1B` (7 rows) exist in OpenSky with blank manufacturer and model (only `typecode = B52` / `B1`), so they remain unmapped by string lookup. `B-2` and `Tu-144` have **0 rows** in both FAA and OpenSky.
 - **License-built mappings included:** Spanish `CASA 352L` under `JU52`, Polish `PZL-MIELEC` / `WSK-MIELEC` under `AN2`, Canadian `VICTORY AIRCRAFT` Mk.X under `LANC`.
 - **Notable role splits:** `377 SG`/`MG`/`PG` (Guppy conversions) → `freighter`, `HP-B-377` → `other`, `AN-12 PPS` → `military`, `An-2P`/`TP` → `passenger`, agricultural/utility An-2s → `other`.
+
+## Batch 5 Notes (Boeing 747-400, 757-200, 767-300, 707)
+- **Extended `pipeline/classify_747.py` to `B744`:** Handles `747-400D`, `M`/`SCD` (combi), `F`/`BCF`/`BDSF`/`SF`/`ERF`/`UF`/`FSCD` (freighter), `B744` / `B744F`, plus OpenSky typos (`BOIENG`, `BEOING`, `B747- 446(F)`). Verified **163/163** FAA and **276/277** OpenSky (only blank `('', '')` unmatched).
+- **Added `pipeline/classify_boeing.py` (`B752`, `B763`, `B701`/`B703`):**
+  - `757-200`: **53/53** FAA, **164/164** real OpenSky (`C-32A/B`, `C-23B` → `military`; `CB`/`C` → `combi`; `PF`/`PCF`/`SF`/`F` → `freighter`). Mistagged `Cessna 177B`, `Cirrus SR20`, `727-225` excluded.
+  - `767-300`: **83/83** FAA, **212/212** real OpenSky (`C-767` → `military`; `ER`/`(W)` handled; `F`/`BCF`/`BDSF`/`SF` incl. `F(ER)` → `freighter`). Mistagged `Bell 429`, `Cessna 525`, `Sonex Legacy`, `SGS 1-26E`, and `"BOEING (VARIOUS 767 777 787 MODELS)"` excluded.
+  - `707`: **79/79** FAA, **24/24** OpenSky (`KC-707`, `E-8C`, `TE-8A` → `military`; `707-1XX`/`2XX` → `B701`; `707-3XX`/`4XX`/`700C` → `B703`).
+- **Count check:** `757-200` = **988** (matches ~994 built across -200/-200PF/-200M), `767-300` = **987** (1,000+ built), `747-400` = **595** (694 built), `707` = **557** (865 built).
