@@ -217,3 +217,184 @@ opensky,AIRBUS INDUSTRIE,A300 F4-605R,A306,A300F4-605R,freighter,freighter
 opensky,AIRBUS INDUSTRIE,A300 F4-622R,A306,A300F4-622R,freighter,freighter
 opensky,AIRBUS INDUSTRIE,A300B4-622R,A306,A300-622R,passenger,
 opensky,AIRBUS INDUSTRIE,A300F4-605R,A306,A300F4-605R,freighter,freighter
+faa,AIRBUS S A S,A380-841,A388,A380-841,passenger,
+opensky,,A380-800,A388,A380-800,passenger,blank manufacturer_name in OpenSky
+opensky,,A380-841,A388,A380-841,passenger,blank manufacturer_name in OpenSky
+opensky,,A380-842,A388,A380-842,passenger,blank manufacturer_name in OpenSky
+opensky,,A380-861,A388,A380-861,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380,A388,A380-800,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380 800,A388,A380-800,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380-800,A388,A380-800,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380-841,A388,A380-841,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380-842,A388,A380-842,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A380-861,A388,A380-861,passenger,blank manufacturer_name in OpenSky
+opensky,AIRBUS,A380 841,A388,A380-841,passenger,
+opensky,AIRBUS,A380 842,A388,A380-842,passenger,
+opensky,AIRBUS,A380 861,A388,A380-861,passenger,
+opensky,AIRBUS,A380-800,A388,A380-800,passenger,
+opensky,AIRBUS,A380-841,A388,A380-841,passenger,
+opensky,AIRBUS,AIRBUS 380-861,A388,A380-861,passenger,
+opensky,AIRBUS,AIRBUS A380 841,A388,A380-841,passenger,
+opensky,AIRBUS,AIRBUS A380 842,A388,A380-842,passenger,
+opensky,AIRBUS,AIRBUS A380 861,A388,A380-861,passenger,
+opensky,AIRBUS INDUSTRIE,A380-800,A388,A380-800,passenger,
+opensky,AIRBUS INDUSTRIE,A380-842,A388,A380-842,passenger,
+opensky,AIRBUS S A S,A380-841,A388,A380-841,passenger,
+opensky,AIRBUS SAS,AIRBUS A380-841,A388,A380-841,passenger,
+faa,AIRBUS,A340-600,A346,A340-600,passenger,
+faa,AIRBUS,A340-642,A346,A340-642,passenger,
+faa,AIRBUS S A S,A340-642,A346,A340-642,passenger,
+opensky,,A340-600,A346,A340-600,passenger,blank manufacturer_name in OpenSky
+opensky,,A340-642,A346,A340-642,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A340-642,A346,A340-642,passenger,blank manufacturer_name in OpenSky
+opensky,AIRBUS,A340 642,A346,A340-642,passenger,
+opensky,AIRBUS,A340 642X,A346,A340-642X,passenger,
+opensky,AIRBUS,A340-600,A346,A340-600,passenger,
+opensky,AIRBUS,A340-642,A346,A340-642,passenger,
+opensky,AIRBUS,AIRBUS A340 642,A346,A340-642,passenger,
+opensky,AIRBUS,AIRBUS A340 642X,A346,A340-642X,passenger,
+opensky,AIRBUS,AIRBUS A340-642,A346,A340-642,passenger,
+opensky,AIRBUS INDUSTRIE,A340-642,A346,A340-642,passenger,
+opensky,AIRBUS INDUSTRIE,A340-642ACJ,A346,A340-642ACJ,passenger,VIP corporate jet variant
+opensky,AIRBUS SAS,AIRBUS A340-642,A346,A340-642,passenger,
+faa,AIRBUS,A340-300,A343,A340-300,passenger,
+faa,AIRBUS,A340-312,A343,A340-312,passenger,
+faa,AIRBUS,A340-313,A343,A340-313,passenger,
+faa,AIRBUS INDUSTRIE,A340-300,A343,A340-300,passenger,
+faa,AIRBUS INDUSTRIE,A340-313,A343,A340-313,passenger,
+faa,AIRBUS INDUSTRIE,A340-313X,A343,A340-313X,passenger,
+faa,AIRBUS SAS,A340-313,A343,A340-313,passenger,
+opensky,,A340-313,A343,A340-313,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A340-300,A343,A340-300,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A340-311,A343,A340-311,passenger,blank manufacturer_name in OpenSky
+opensky,,AIRBUS A340-313,A343,A340-313,passenger,blank manufacturer_name in OpenSky
+opensky,AIRBUS,A340 311,A343,A340-311,passenger,
+opensky,AIRBUS,A340 312,A343,A340-312,passenger,
+opensky,AIRBUS,A340 312X,A343,A340-312X,passenger,
+opensky,AIRBUS,A340 313,A343,A340-313,passenger,
+opensky,AIRBUS,A340 313E,A343,A340-313E,passenger,
+opensky,AIRBUS,A340 313X,A343,A340-313X,passenger,
+opensky,AIRBUS,A340-300,A343,A340-300,passenger,
+opensky,AIRBUS,A340-312,A343,A340-312,passenger,
+opensky,AIRBUS,A340-313,A343,A340-313,passenger,
+opensky,AIRBUS,AIRBUS 340-313X,A343,A340-313X,passenger,
+opensky,AIRBUS,AIRBUS A340 311,A343,A340-311,passenger,
+opensky,AIRBUS,AIRBUS A340 313E,A343,A340-313E,passenger,
+opensky,AIRBUS,AIRBUS A340 313X,A343,A340-313X,passenger,
+opensky,AIRBUS,AIRBUS A340-313,A343,A340-313,passenger,
+opensky,AIRBUS,AIRBUS A340-313X,A343,A340-313X,passenger,
+opensky,AIRBUS INDUSTRIE,A340-300,A343,A340-300,passenger,
+opensky,AIRBUS INDUSTRIE,A340-313,A343,A340-313,passenger,
+opensky,AIRBUS INDUSTRIES,A340-313,A343,A340-313,passenger,
+faa,BOEING,DHC-7-102,DHC7,Dash 7-102,passenger,
+faa,DEHAVILLAND,DHC-7-102,DHC7,Dash 7-102,passenger,
+faa,DEHAVILLAND,DHC-7-103,DHC7,Dash 7-103,passenger,
+faa,DEHAVILLAND,DHC-7-110,DHC7,Dash 7-110,passenger,
+opensky,,DE HAVILLAND CANADA DASH 7,DHC7,Dash 7,passenger,blank manufacturer_name in OpenSky
+opensky,DE HAVILLAND AIRCRAFT COMPANY,DHC-7-150 (DEHAVILLAND),DHC7,Dash 7-150,passenger,
+opensky,DE HAVILLAND AIRCRAFT OF CANADA LTD,DHC-7-103 (DEHAVILLAND),DHC7,Dash 7-103,passenger,
+opensky,DE HAVILLAND AIRCRAFT OF CANADA LTD.,DHC-7-103 (DEHAVILLAND),DHC7,Dash 7-103,passenger,
+opensky,DE HAVILLAND CANADA,DHC-7 102,DHC7,Dash 7-102,passenger,
+opensky,DE HAVILLAND CANADA,DHC-7 110,DHC7,Dash 7-110,passenger,
+opensky,DE HAVILLAND CANADA,DHC-7 RC-7B,DHC7,RC-7B,military,US Army airborne ISR variant
+opensky,DEHAVILLAND,DHC-7-102,DHC7,Dash 7-102,passenger,
+opensky,DEHAVILLAND,DHC-7-103,DHC7,Dash 7-103,passenger,
+opensky,"THE DE HAVILLAND AIRCRAFT OF CANADA, LIMITED",DHC-7-102 (DEHAVILLAND),DHC7,Dash 7-102,passenger,
+opensky,"THE DE HAVILLAND AIRCRAFT OF CANADA, LIMITED",DHC-7-103 (DEHAVILLAND),DHC7,Dash 7-103,passenger,
+faa,LOCKHEED,CF-104G,F104,CF-104G,military,
+faa,LOCKHEED,CF104D,F104,CF-104D,military,two-seat trainer
+faa,LOCKHEED,F-104A,F104,F-104A,military,
+faa,LOCKHEED,F-104G,F104,F-104G,military,
+faa,LOCKHEED,F-104N,F104,F-104N,military,
+faa,LOCKHEED,F-104S ASA-M,F104,F-104S ASA-M,military,
+faa,LOCKHEED,F104B,F104,F-104B,military,two-seat trainer
+faa,LOCKHEED,TF-104G,F104,TF-104G,military,two-seat trainer
+faa,LOCKHEED,TF-104G-M,F104,TF-104G-M,military,two-seat trainer
+faa,LOCKHEED-DARRYL G. GREENAMYER,F-104,F104,F-104,military,record-setting rebuilt F-104
+faa,STARFIGHTER,F-104S ASA-M,F104,F-104S ASA-M,military,
+opensky,AERITALIA,F-104S-ASA-M STARFIGHTER,F104,F-104S ASA-M,military,
+opensky,LOCKHEED,CF-104G,F104,CF-104G,military,
+opensky,LOCKHEED,CF104D,F104,CF-104D,military,two-seat trainer
+opensky,LOCKHEED,F-104A,F104,F-104A,military,
+opensky,LOCKHEED,F104B,F104,F-104B,military,two-seat trainer
+faa,MCDONNELL,F-4C,F4,F-4C,military,
+faa,MCDONNELL AIRCRAFT CORP,F-4C,F4,F-4C,military,
+faa,CONVAIR,340/580,CVLT,CV-580,passenger,Convair 340 turboprop conversion
+faa,CONVAIR,580,CVLT,CV-580,passenger,
+faa,GENERAL DYNAMICS CORP.,440/580,CVLT,CV-580,passenger,Convair 440 turboprop conversion
+faa,GENERAL DYNAMICS CORP.,CV-340/580,CVLT,CV-580,passenger,Convair 340 turboprop conversion
+faa,GENERAL DYNAMICS CORP.,CV-580,CVLT,CV-580,passenger,
+opensky,CONSOLIDATED VULTEE,340 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,CONSOLIDATED VULTEE,340/580 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,CONSOLIDATED VULTEE AIRCRAFT CORP.,340 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,CONVAIR,580,CVLT,CV-580,passenger,
+opensky,CONVAIR DIVISION SAN DIEGO,340 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,"CONVAIR, A DIVISION OF GENERAL DYNAMICS CORP.",440 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,"CONVAIR, A DIVISON OF GENERAL DYNAMICS CORP.",340 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,GENERAL DYNAMICS,440 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,GENERAL DYNAMICS CORP.,340 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,GENERAL DYNAMICS CORP.,440 (CONVAIR),CVLT,CV-580,passenger,CVLT conversion
+opensky,GENERAL DYNAMICS CORP.,CV-580,CVLT,CV-580,passenger,
+faa,CURTISS WRIGHT,C-46,C46,C-46,military,
+faa,CURTISS WRIGHT,C-46/CW20-T,C46,C-46 CW-20T,freighter,civil conversion
+faa,CURTISS WRIGHT,C-46A,C46,C-46A,military,
+faa,CURTISS WRIGHT,C-46D,C46,C-46D,military,
+faa,CURTISS WRIGHT,C-46E,C46,C-46E,military,
+faa,CURTISS WRIGHT,C-46F,C46,C-46F,military,
+faa,CURTISS WRIGHT,C-46R,C46,C-46R,freighter,civil freighter conversion
+opensky,CURTISS AEROPLANE DIVISION CURTISS WRIGHT CORPORATION,C46A-45CU (CURTISS-WRIGHT),C46,C-46A,military,
+opensky,CURTISS WRIGHT,C-46,C46,C-46,military,
+opensky,CURTISS WRIGHT,C-46A,C46,C-46A,military,
+opensky,CURTISS WRIGHT,C-46D,C46,C-46D,military,
+opensky,CURTISS WRIGHT,C-46F,C46,C-46F,military,
+opensky,CURTISS WRIGHT,C-46R,C46,C-46R,freighter,civil freighter conversion
+opensky,CURTISS WRIGHT CORPORATION,C46D (CURTISS-WRIGHT),C46,C-46D,military,
+opensky,CURTISS WRIGHT CORPORATION,C46F (CURTISS-WRIGHT),C46,C-46F,military,
+faa,SAAB,SAAB 340B,SF34,Saab 340B,passenger,
+faa,SAAB,SF340A,SF34,Saab 340A,passenger,
+faa,SAAB AB,SAAB 340B,SF34,Saab 340B,passenger,
+faa,SAAB AIRCRAFT AB,SAAB 340B,SF34,Saab 340B,passenger,
+faa,SAAB AIRCRAFT CO,340B,SF34,Saab 340B,passenger,
+faa,SAAB SCANIA AB,SAAB SCANIA SF340B,SF34,Saab 340B,passenger,
+faa,SAAB-FAIRCHILD,340A,SF34,Saab 340A,passenger,
+faa,SAAB-SCANIA,SAAB 340B,SF34,Saab 340B,passenger,
+faa,SAAB-SCANIA,SF340A,SF34,Saab 340A,passenger,
+faa,SAAB-SCANIA AB,SF-340-A,SF34,Saab 340A,passenger,
+faa,SAABSCANIA AB,SAAB 340B,SF34,Saab 340B,passenger,
+opensky,,340B+,SF34,Saab 340B+,passenger,blank manufacturer_name in OpenSky
+opensky,,SAAB 340,SF34,Saab 340,passenger,blank manufacturer_name in OpenSky
+opensky,,SAAB 340A,SF34,Saab 340A,passenger,blank manufacturer_name in OpenSky
+opensky,,SAAB 340A(F),SF34,Saab 340AF,freighter,blank manufacturer_name in OpenSky
+opensky,,SAAB 340AF,SF34,Saab 340AF,freighter,blank manufacturer_name in OpenSky
+opensky,,SAAB 340B,SF34,Saab 340B,passenger,blank manufacturer_name in OpenSky
+opensky,,SAAB 340B(F),SF34,Saab 340BF,freighter,blank manufacturer_name in OpenSky
+opensky,,SAAB 340B+,SF34,Saab 340B+,passenger,blank manufacturer_name in OpenSky
+opensky,S.A.A.B. AIRCRAFT CO,340A,SF34,Saab 340A,passenger,
+opensky,S.A.A.B. AIRCRAFT CO,340B,SF34,Saab 340B,passenger,
+opensky,SAAB,340 AEW,SF34,Saab 340 AEW,military,airborne early warning
+opensky,SAAB,340 B,SF34,Saab 340B,passenger,
+opensky,SAAB,340 B+,SF34,Saab 340B+,passenger,
+opensky,SAAB,340 BF,SF34,Saab 340BF,freighter,
+opensky,SAAB,SAAB 340 B,SF34,Saab 340B,passenger,
+opensky,SAAB,SAAB 340B,SF34,Saab 340B,passenger,
+opensky,SAAB,SF34,SF34,Saab 340,passenger,
+opensky,SAAB AB,SAAB 340B,SF34,Saab 340B,passenger,
+opensky,SAAB AB,SAAB 340B (SAAB),SF34,Saab 340B,passenger,
+opensky,SAAB AIRCRAFT AB,SAAB 340B,SF34,Saab 340B,passenger,
+opensky,SAAB AIRCRAFT AB,SAAB 340B (SAAB),SF34,Saab 340B,passenger,
+opensky,SAAB AIRCRAFT CO,340B,SF34,Saab 340B,passenger,
+opensky,SAAB AIRCRAFT CO.,340B,SF34,Saab 340B,passenger,
+opensky,SAAB FAIRCHILD,SAAB FAIRCHILD 340 A,SF34,Saab 340A,passenger,
+opensky,SAAB SCANIA AB,SAAB SCANIA SF340B,SF34,Saab 340B,passenger,
+opensky,SAAB SCANIA AB,SAAB SF340A (SAAB),SF34,Saab 340A,passenger,
+opensky,SAAB SCANIA AB SWEDEN,SAAB SF340A (SAAB),SF34,Saab 340A,passenger,
+opensky,SAAB-FAIRCHILD,340 A,SF34,Saab 340A,passenger,
+opensky,SAAB-FAIRCHILD,340A,SF34,Saab 340A,passenger,
+opensky,SAAB-SCANIA,SAAB 340B,SF34,Saab 340B,passenger,
+opensky,SAAB-SCANIA,SF340A,SF34,Saab 340A,passenger,
+opensky,SAAB-SCANIA AB,SAAB-SCANIA SF340A,SF34,Saab 340A,passenger,
+opensky,SAAB-SCANIA AB,SAAB-SCANIA SF340B,SF34,Saab 340B,passenger,
+opensky,SAAB-SCANIA AB,SF-340-A,SF34,Saab 340A,passenger,
+opensky,SAAB-SCANIA AB SWEDEN,SAAB 340B (SAAB),SF34,Saab 340B,passenger,
+opensky,SAAB-SCANIA AB SWEDEN,SAAB FAIRCHILD 340A,SF34,Saab 340A,passenger,
+opensky,SAAB-SCANIA AB SWEDEN,SAAB SF340A,SF34,Saab 340A,passenger,
