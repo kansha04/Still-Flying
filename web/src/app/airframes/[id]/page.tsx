@@ -1,11 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, Database, Globe, Radio } from "lucide-react";
-import { OperatorName, RoleBadge, StatusBadge } from "@/components/Badges";
 import {
+  EstimatedStatusBadge,
+  OperatorName,
+  RoleBadge,
+  StatusBadge,
+} from "@/components/Badges";
+import {
+  confidenceLabel,
+  estimatedStatusLabel,
   formatBuiltDate,
   formatEventDate,
   SOURCE_LABELS,
+  statusSourceLabel,
 } from "@/lib/format";
 import { getAirframeDetail } from "@/lib/queries";
 
@@ -219,26 +227,106 @@ export default async function AirframeDetailPage({
           </div>
         </article>
 
-        <article className="p-6 rounded border border-dashed border-outline-variant bg-surface-low/50 flex flex-col justify-between gap-3">
-          <header className="flex items-center justify-between">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-              Estimated Current Use
-            </h2>
-            <Radio
-              className="w-4 h-4 text-on-surface-variant"
-              aria-hidden="true"
-            />
-          </header>
-          <div className="flex flex-col gap-1">
-            <p className="font-display text-[22px] font-medium text-on-surface">
-              Planned (Week 3)
-            </p>
-            <p className="text-[13px] text-on-surface-variant">
-              Live ADS-B last-seen telemetry and operational status estimation
-              will appear here separately from built-as role.
-            </p>
-          </div>
-        </article>
+        {data.estimatedStatus ? (
+          <article className="p-6 rounded border border-dashed border-outline-variant bg-surface-lowest flex flex-col justify-between gap-3">
+            <header className="flex items-center justify-between gap-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Estimated Current Use
+              </h2>
+              <Radio
+                className="w-4 h-4 text-on-surface-variant shrink-0"
+                aria-hidden="true"
+              />
+            </header>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="font-display text-[28px] font-medium leading-[1.1] text-on-surface">
+                  {estimatedStatusLabel(data.estimatedStatus)}
+                </p>
+                <EstimatedStatusBadge
+                  status={data.estimatedStatus}
+                  confidence={data.statusConfidence}
+                />
+              </div>
+              <dl className="flex flex-col gap-1 text-[13px] text-on-surface-variant">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                    Source
+                  </dt>
+                  <dd className="font-mono text-[12px] text-on-surface text-right">
+                    {statusSourceLabel(data.statusSource)}
+                  </dd>
+                </div>
+                {data.statusConfidence && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                      Confidence
+                    </dt>
+                    <dd className="font-mono text-[12px] text-on-surface text-right">
+                      {confidenceLabel(data.statusConfidence)}
+                    </dd>
+                  </div>
+                )}
+                {data.lastSeenAt && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                      Last Seen
+                    </dt>
+                    <dd className="font-mono text-[12px] tabular-nums text-on-surface text-right">
+                      {formatEventDate(data.lastSeenAt)}
+                    </dd>
+                  </div>
+                )}
+                {data.statusUpdatedAt && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                      Updated
+                    </dt>
+                    <dd className="font-mono text-[12px] tabular-nums text-on-surface text-right">
+                      {formatEventDate(data.statusUpdatedAt)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {data.statusNotes && (
+                <p className="text-[12px] leading-[18px] text-on-surface-variant border-t border-outline-variant/60 pt-2">
+                  {data.statusNotes}
+                </p>
+              )}
+              <p className="text-[11px] text-on-surface-variant/80">
+                Separate from static built-as variant role.
+              </p>
+            </div>
+          </article>
+        ) : (
+          <article className="p-6 rounded border border-dashed border-outline-variant bg-surface-low/50 flex flex-col justify-between gap-3">
+            <header className="flex items-center justify-between gap-2">
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                Estimated Current Use
+              </h2>
+              <Radio
+                className="w-4 h-4 text-on-surface-variant shrink-0"
+                aria-hidden="true"
+              />
+            </header>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="font-display text-[22px] font-medium text-on-surface">
+                  Not yet estimated
+                </p>
+                <EstimatedStatusBadge status={null} />
+              </div>
+              <p className="text-[13px] text-on-surface-variant">
+                Run{" "}
+                <code className="font-mono text-[12px] px-1 py-0.5 rounded-[2px] bg-surface-container text-on-surface">
+                  pipeline/estimate_status.py
+                </code>{" "}
+                to populate live status and curated overrides (tracked
+                separately from static built-as role).
+              </p>
+            </div>
+          </article>
+        )}
       </section>
 
       {/* Provenance & Registry History Timeline */}

@@ -13,7 +13,7 @@ For exact file-by-file layout, verified table/column schemas, CSV formats, and S
 - Scope: a **curated list of 30–50 classic types** (DC-10, L-1011, 747 Classic, 727, MD-11, Concorde, etc.), done well. Not every type ever.
 - Rare types show an individual airframe list; common types show aggregates (counts, top operators, countries).
 - It is a portfolio piece, so an honest, visible data pipeline and clear confidence labels matter more than breadth.
-- Planned timeline: 6 weeks. Week 1 (setup, schema, raw data staged) is done. **We are in Week 2: data mapping & normalization — turning raw staged records into clean types, variants, and eventually airframes.**
+- Planned timeline: 6 weeks. Week 1 (setup, schema, raw data staged) and Week 2 (mapping, normalization, 48/52 types reconciled, v1 Web UI) are complete. **Week 3 code (estimated current-use status, curated overrides, `Units Built`/`First Flight`, `B52`/`B1` fallback, CI/deploy setup) is implemented in code; run the migration and scripts locally to populate Postgres.**
 
 ---
 
@@ -21,10 +21,10 @@ For exact file-by-file layout, verified table/column schemas, CSV formats, and S
 
 | Layer | Planned | Actual right now |
 | --- | --- | --- |
-| Pipeline | Python 3.14 in `.venv`, pandas or Polars, psycopg, pytest | Python **3.14.2** in `.venv`; only **`psycopg2-binary==2.9.13`** is installed (no pandas/Polars/pytest yet) |
-| Database | Local Postgres `stillflying`, schema `public` (hosted Supabase/Neon planned) | Local Postgres `public` schema, connected via **`database.ini`** read by `config.py` (`.env` also exists, both gitignored) |
-| Web | Next.js (App Router) + TypeScript + Tailwind + Drizzle, in `/web` | `/web` is empty (not started) |
-| Scheduling | GitHub Actions nightly cron (Week 3) | Not started |
+| Pipeline | Python 3.14 in `.venv`, pandas or Polars, psycopg, pytest | Python **3.14.2** in `.venv`; **`psycopg2-binary==2.9.13`** and **`pytest==9.2.0`** in `requirements.txt` (125 pytest checks passing before Week 3 additions; Week 3 adds `pipeline/tests/test_estimate_status.py`) |
+| Database | Local Postgres `stillflying`, schema `public` (hosted Supabase/Neon planned) | Local Postgres `public` schema, connected via **`database.ini`** read by `config.py` (`.env` also exists, both gitignored; `.env.example` and `web/.env.example` added in Week 3) |
+| Web | Next.js (App Router) + TypeScript + Tailwind + Drizzle, in `/web` | **`web/` is live locally**: Next.js 15 App Router, TypeScript, Tailwind CSS v4, read-only Drizzle (`postgres-js`); routes `/`, `/types`, `/types/[id]`, `/explorer`, `/airframes/[id]`, `/about`, `/api/search` |
+| Scheduling & CI | GitHub Actions nightly cron (Week 3) | Implemented in code: `.github/workflows/ci.yml` (skips the 2 live-Postgres tests via `-k "not raw_faa_acftref and not postgres"`), `.github/workflows/update-status.yml`, and `docs/DEPLOYMENT.md` |
 | IDE | PyCharm; database browsed via Database Explorer | Confirmed (`.idea/` present) |
 
 **Secrets:** `database.ini` and `.env` are gitignored. Never print or commit connection strings or credentials.
@@ -35,23 +35,24 @@ For exact file-by-file layout, verified table/column schemas, CSV formats, and S
 
 > Note: the repo root currently holds the Week 1 scripts and migrations directly — not under `/pipeline/sql/`. See [`REFERENCE.md`](REFERENCE.md) for the full tree.
 
-**Git status (as of handoff update):**
-- `main` is **up to date with `origin/main`** (`e4389ca`, `migrations/test script.sql` removed).
-- **Modified (uncommitted):**
-  - `aircraft_types.csv` — added `Boeing;727-100;B721` row alongside `Boeing;727-200;B722` (not yet re-seeded; DB still has only `B722`)
-  - `docs/DATA_NOTES.md` — added 727 FAA quirks + callout formatting edits
-  - `pipeline/mappings/type_map.csv` — **updated to 30 rows** with `role` column and all verified FAA + OpenSky DC-10/MD-10/KC-10 spellings
-- **Untracked drafts / docs:**
-  - `docs/HANDOFF.md`, `docs/REFERENCE.md`
-  - `queries/explore_727.sql` — cleaned 727 discovery queries (with fixed `manufacturer_name` and CTE counts)
-  - `pipeline/classify_727.py` — consolidated 727 classifier using the section 6 `[0-9A-Z]{2}` rules and `role` column
-  - `pipeline/mappings/distinct_727.csv` — 145 exported FAA `727-%` spellings (counts inflated from old query)
+**Git status (as of Week 3 sync):**
+- `main` is at `08c1f7a` (synced with `origin/main`): full pipeline complete (48/52 types, 16,139 airframes), `web/` v1 Next.js UI built, and `README.md` updated.
+- **Modified:**
+  - `pipeline/mappings/distinct_727.csv` — kept; CSV header cleaned from `indereg` to `in_dereg`.
+  - Docs synced (`docs/HANDOFF.md`, `docs/REFERENCE.md`, `docs/writeup.md`, `docs/DATA_NOTES.md`).
+- **Week 3 additions (implemented in code; run migration & scripts locally to populate DB):**
+  - `migrations/week3_schema_updates.sql` — adds `units_built_text`, `first_flight` on `aircraft_types`; `estimated_status`, `status_confidence`, `status_source`, `last_seen_at`, `status_updated_at`, `status_notes` on `airframes`; and `status_overrides` table.
+  - `pipeline/mappings/status_overrides.csv`, `pipeline/estimate_status.py`, `pipeline/tests/test_estimate_status.py` (offline-first with optional `--fetch-opensky`).
+  - `insert.py` + `seed_aircraft_types.py` updated to load `Units Built` and `First Flight`.
+  - `pipeline/build_airframes.py` updated with blank-model `B52`/`B1` OpenSky `typecode`-only fallback (tagged in `status_events.notes`).
+  - `web/` updated to mirror Week 3 columns, render `EstimatedStatusBadge` on `/airframes/[id]`, and show `Units Built`/`First Flight` on `/types/[id]`.
+  - `.github/workflows/ci.yml`, `.github/workflows/update-status.yml`, `.env.example`, `web/.env.example`, `docs/DEPLOYMENT.md`.
 
 ---
 
 ## 4. Database state (verified read-only)
 
-Schema `public`, 8 tables:
+Schema `public`, **9 populated tables** currently in local Postgres (+ `status_overrides` table pending `migrations/week3_schema_updates.sql`):
 
 | Table | Role | Live rows |
 | --- | --- | ---: |
@@ -65,12 +66,13 @@ Schema `public`, 8 tables:
 | `airframes` | Core table (**48 / 52** `aircraft_types` populated — 100% of mappable types) | **16,139** |
 | `status_events` | Core table (`occurred_at` typo fixed; unique index prevents duplicates) | **20,516** |
 
-**Verified gotchas in the DB:**
-- **`aircraft_types`:** **52** rows (`B721` at `id=64` and `B742` added from `aircraft_types.csv`; the leftover `X-59` test row `id=1` has been removed).
-- **`type_map`:** created and loaded with **110** rows via `migrations/type_map.sql` and `pipeline/load_type_map.py`.
+**Verified gotchas & pending Week 3 DB state:**
+- **`aircraft_types`:** **52** rows (`B721` and `B742` seeded from `aircraft_types.csv`; the leftover `X-59` test row has been removed). Week 3 columns `units_built_text` and `first_flight` are pending `migrations/week3_schema_updates.sql` + re-seeding via `seed_aircraft_types.py`.
+- **`type_map`:** created and loaded with **503** rows via `migrations/type_map.sql` and `pipeline/load_type_map.py`.
+- **`airframes` & `status_events`:** **16,139** airframes across **48/52** types (100% of mappable types before optional `B52`/`B1` typecode fallback), **3,481** operators, and **20,516** status events. Week 3 estimated-status columns and `status_overrides` table are implemented in code and pending local migration/script execution.
 - **Join pattern:** `MASTER` and `DEREG` both link to `ACFTREF` via `TRIM(mfr_mdl_code) = TRIM(code)`.
 - **OpenSky has both `icao24` and `modes` columns** (lowercase hex). FAA uses `mode_s_code_hex` (uppercase hex). Standardize to lowercase when joining.
-- **No `type_map` or `aircraft_variants` table exists yet.**
+- **`aircraft_variants` table is still deferred** (not created yet; see §9).
 
 Full column lists are in [`REFERENCE.md`](REFERENCE.md).
 
@@ -126,15 +128,15 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
 
 ## 7. Known issues (verified against files & DB)
 
-### `pipeline/mappings/type_map.csv` (30 rows: 28 DC-10/MD-10/KC-10, 2 Boeing 727)
+### `pipeline/mappings/type_map.csv` (503 rows)
 
-- **Done:** `role` column added (`source,raw_mfr,raw_mdl,type_code,variant,role,notes`); `(KDC-10)` and `MCDONNELL-DOUGLAS` mismatches fixed; missing FAA/OpenSky DC-10 rows added; trailing commas normalized; all 30 rows verified 100% against `raw_faa_acftref` and `raw_opensky_aircraft` with zero duplicate keys.
-- **Intentionally excluded false positives:** FAA/OpenSky `AIRCRAFT BUILDERS ASSOC LLC / DC10`, FAA `DASSAULT / AMD-100-C`, OpenSky `RMD 100 / SD (RMD 100)`.
-- Note: OpenSky casing varies (`Mcdonnell Douglas`, `Douglas`, `Mcdonnell-douglas`) — normalize in code rather than adding duplicate casing rows.
+- **Done:** `role` column added (`source,raw_mfr,raw_mdl,type_code,variant,role,notes`); `(KDC-10)` and `MCDONNELL-DOUGLAS` mismatches fixed; expanded across all hero and batch 2–4 types (**503** verified rows in DB, zero duplicate keys), with systematic families handled by regex classifiers (`classify_727.py`, `classify_747.py`, `classify_boeing.py`, `classify_classic.py`).
+- **Intentionally excluded false positives:** documented per batch in [`DATA_NOTES.md`](DATA_NOTES.md) (e.g., FAA/OpenSky `AIRCRAFT BUILDERS ASSOC LLC / DC10`, FAA `DASSAULT / AMD-100-C`, OpenSky `RMD 100 / SD (RMD 100)`).
+- Note: OpenSky casing varies (`Mcdonnell Douglas`, `Douglas`, `Mcdonnell-douglas`) — normalized in code rather than adding duplicate casing rows.
 
 ### Other verified issues
-- **`distinct_727.csv` cross-join counts:** the old `test script.sql` query multiplied `in_master`/`indereg` counts whenever both tables had rows (e.g. `727-223` shows `837,837`). Re-export using [queries/explore_727.sql](file:///Users/tinomushayi/PycharmProjects/Still-Flying/queries/explore_727.sql) if you need exact counts.
-- **`aircraft_types.csv` quirks:** semicolon-delimited (`;`) while `type_map.csv` is comma-delimited (`,`); `Units Built` contains text like `More than 1,000` and `181 conversions`; `B721` row is added to CSV and needs re-seeding into Postgres (and decide whether to remove the `X-59` test row `id=1` in DB).
+- **`distinct_727.csv` header & counts:** kept for reference; CSV header was cleaned from `indereg` to `in_dereg`. Note its legacy `in_master`/`in_dereg` counts were inflated by a cross-join in an old query — re-export using [queries/explore_727.sql](file:///Users/tinomushayi/PycharmProjects/Still-Flying/queries/explore_727.sql) if exact counts are needed.
+- **`aircraft_types.csv` quirks:** semicolon-delimited (`;`) while `type_map.csv` is comma-delimited (`,`); `Units Built` contains text like `More than 1,000` and `181 conversions` (stored as `units_built_text` in Week 3). All 52 types are seeded in Postgres; re-run `seed_aircraft_types.py` after applying `migrations/week3_schema_updates.sql` to populate `units_built_text` and `first_flight`.
 
 ---
 
@@ -147,9 +149,9 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
    - Rerun `pipeline/classify_727.py` against `distinct_727.csv` (and re-export via `queries/explore_727.sql` if you want exact counts).
    - Confirm only `727-C` and `727-C3` are unmatched, and spot-check `727-1F8` / `727-2F2` come out as `passenger`.
    - ~~Note in `docs/DATA_NOTES.md` that `727-C` and `727-C3` exist in `raw_faa_acftref` with 0 `MASTER`/0 `DEREG` rows, and decide how to handle `('BOEING', '727')`.~~ Done.
-4. **Update `aircraft_types`:** split `727` into separate `B721` and `B722` rows in `aircraft_types.csv` and the DB (and ask before deleting the leftover `X-59` row `id=1`).
+4. ~~**Update `aircraft_types`:**~~ Done — `727` split into `B721` and `B722`, `B742` added, leftover `X-59` test row removed (52 types seeded in DB).
 - ~~**Install `pytest` and add tests**~~ Done — `pytest==9.2.0` in `requirements.txt`; 34/34 passing in `pipeline/tests/test_mappings.py` (covers `type_map.csv`, Postgres sync, `classify_727`, and `classify_747`).
-6. ~~**Loader:**~~ Done — `migrations/type_map.sql` + `pipeline/load_type_map.py` (loaded 110 rows).
+6. ~~**Loader:**~~ Done — `migrations/type_map.sql` + `pipeline/load_type_map.py` (initially loaded 110 rows; now 503 rows).
 7. ~~**Unmapped-candidates query**~~ Done — `queries/unmapped_candidates.sql` (covers all 7 hero families; uses `manufacturer_name` for OpenSky and avoids `%A 310%` matching Cessna 310).
 8. ~~**Map the remaining hero types**~~ Done — all 7 hero types covered: DC-10, VC10, L-1011, MiG-21, and A310 mapped in `type_map.csv` (0 real unmapped spellings left); 727 covered by `pipeline/classify_727.py`; 747-200 covered by `pipeline/classify_747.py` (78/78 FAA, 37/38 OpenSky — only blank `('', '')` left) plus `E-4B`/`VC-25A` overrides. Next: map the rest of the curated list in batches of ~10, and build the airframe/operator transform pipeline (`pipeline/`).
 9. ~~**Airframe builder (hero types):**~~ Done — `migrations/core_schema_updates.sql` fixed `occured_at` → `occurred_at`, made `operators.country` and `airframes.operator_id` nullable, added `variant`/`role`/`dedup_key`, and enforced idempotency via unique constraints. `pipeline/build_airframes.py` populates **2,673 airframes, 704 operators, 2,976 status_events** (verified 0 new events on re-run; privacy-filters FAA individuals).
@@ -159,7 +161,19 @@ Verified against `pipeline/mappings/distinct_727.csv` (145 rows):
 13. ~~**Batch 5 (Boeing 747-400, 757-200, 767-300, 707):**~~ Done — extended `pipeline/classify_747.py` to `B744` (**163/163** FAA, **276/277** OS) and added `pipeline/classify_boeing.py` for `B752`, `B763`, `B701`/`B703` (100% FAA & real OS coverage). Core DB crossed 10k: **40/52** populated, **10,053 airframes, 2,004 operators, 13,403 status_events**; **79/79** pytest passing, idempotent.
 14. ~~**Batch 6 (final 8 mappable families):**~~ Done — added manufacturer-gated `pipeline/classify_classic.py` + `pipeline/tests/test_classify_classic.py` and ICAO range expansion (`DC81–DC87`, `DC91–DC95`) in `pipeline/build_airframes.py`, mapping **DC-8, DC-9, MD-80, BAe 146 / Avro RJ, DC-3, DC-4, DC-6, Constellation**. Core DB now holds **16,139 airframes, 3,481 operators, 20,516 status_events** across **48/52** types (100% of mappable types; only `Tu-144`, `B-2`, and blank-model-only `B-52`/`B-1B` remain at 0); **125/125** pytest passing, verified idempotent.
 15. ~~**Web UI (`web/`):**~~ Done — scaffolded Next.js 15 App Router + TypeScript + Tailwind v4 + read-only Drizzle (`postgres-js`) implementing the Stitch *Precision Aviation Index* design system (`web/stitch/DESIGN.md`, light gallery + dark cockpit toggle). Built and live-verified against Postgres (16,139 hulls): `/`, `/types`, `/types/[id]`, `/explorer`, `/airframes/[id]`, `/about`, and `/api/search`.
-16. **Next phase (Week 3+):** add estimated current-use status logic (OpenSky last-seen API + operator heuristics), set up scheduled GitHub Actions runs, and deploy to hosted Postgres (Supabase/Neon) + Vercel.
+16. ~~**Week 3 code (estimated status, overrides, metadata, CI, deploy docs):**~~ Implemented in code (pending local DB migration & script runs):
+    - `migrations/week3_schema_updates.sql` (`units_built_text`, `first_flight`, `airframes` estimated-status columns, `status_overrides` table).
+    - `pipeline/mappings/status_overrides.csv`, `pipeline/estimate_status.py` (offline-first with optional `--fetch-opensky`), and `pipeline/tests/test_estimate_status.py`.
+    - `insert.py` + `seed_aircraft_types.py` updated to load `Units Built` and `First Flight`.
+    - `pipeline/build_airframes.py` updated with blank-model `B52`/`B1` OpenSky `typecode`-only fallback (tagged in `status_events.notes`).
+    - `web/` updated to mirror Week 3 columns, show `EstimatedStatusBadge` on `/airframes/[id]`, and show `Units Built`/`First Flight` on `/types/[id]`.
+    - `.github/workflows/ci.yml` (skips the 2 live-Postgres tests in `test_mappings.py` via `-k "not raw_faa_acftref and not postgres"`), `.github/workflows/update-status.yml`, `.env.example`, `web/.env.example`, and `docs/DEPLOYMENT.md`.
+17. **Remaining manual steps (run locally):**
+    - Apply `migrations/week3_schema_updates.sql` to local Postgres.
+    - Re-run `python seed_aircraft_types.py` to populate `units_built_text` and `first_flight`.
+    - Re-run `python pipeline/build_airframes.py` (picks up blank-model `B52`/`B1` fallback) and `python pipeline/estimate_status.py` (optionally `--fetch-opensky` for live ADS-B last-seen).
+    - Run `pytest -v` and verify `web/` locally (`npm run typecheck`, `npm run build`, `npm run dev`).
+    - Optional: follow `docs/DEPLOYMENT.md` to deploy Postgres (Supabase/Neon), Next.js (`web/` on Vercel), and GitHub Actions secrets for scheduled `update-status.yml` runs.
 
 ---
 

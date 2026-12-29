@@ -1,0 +1,54 @@
+name: Update Estimated Status
+
+on:
+  schedule:
+    # Weekly on Sundays at 06:00 UTC
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check database configuration
+        id: check-config
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Scheduled status update skipped"
+              echo ""
+              echo "\`DATABASE_URL\` repository secret is not configured. Add it under **Settings -> Secrets and variables -> Actions** to enable weekly OpenSky status updates."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::DATABASE_URL secret is not configured; skipping status update."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.check-config.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        if: steps.check-config.outputs.configured == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        if: steps.check-config.outputs.configured == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Refresh estimated operational status from OpenSky
+        if: steps.check-config.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: python pipeline/estimate_status.py --fetch-opensky --limit 100

@@ -63,4 +63,16 @@ The curated mapping in `pipeline/mappings/type_map.csv` now maps raw manufacture
 - Build the transform pipeline (`pipeline/`) to populate `operators`, `airframes`, and `status_events` from the staging tables.
 - Implement deduplication and reconciliation logic for airframes appearing across both FAA and OpenSky databases.
 - Develop the web UI (`web/`) to allow users to search for an aircraft type and track surviving airframes.
- 
+
+## Update: Pipeline complete, Next.js Web UI & Week 3 status layer
+
+Since the initial Week 2 journal entry, the project moved from 7 hero types to full catalog coverage, a working local web app, and an implemented Week 3 status/CI layer:
+
+- **Full mappable pipeline (48/52 types):** Expanded `type_map.csv` to **503 rows**, added anchored regex classifiers (`classify_727.py`, `classify_747.py`, `classify_boeing.py`, and manufacturer-gated `classify_classic.py`), and added per-type serial normalization and privacy filtering in `pipeline/build_airframes.py`. The local PostgreSQL database now holds **52** `aircraft_types`, **3,481** `operators`, **16,139** `airframes`, and **20,516** `status_events` (verified idempotent, with **125** passing pytest checks prior to Week 3 additions).
+- **Web UI v1 (`web/`):** Built the Next.js 15 App Router app with TypeScript, Tailwind CSS v4, and read-only Drizzle (`postgres-js`), covering `/`, `/types`, `/types/[id]`, `/explorer`, `/airframes/[id]`, `/about`, and `/api/search` with Light Gallery and Dark Cockpit modes.
+- **Week 3 status & automation layer (implemented in code; run migration & scripts locally to populate DB):**
+  - `migrations/week3_schema_updates.sql` adds `units_built_text` and `first_flight` on `aircraft_types`, estimated current-use status columns on `airframes`, and the curated `status_overrides` table.
+  - `pipeline/mappings/status_overrides.csv`, `pipeline/estimate_status.py` (offline-first with optional `--fetch-opensky`), and `pipeline/tests/test_estimate_status.py` separate dynamic current-use status from static built-as `role`.
+  - `insert.py` and `seed_aircraft_types.py` now load `Units Built` and `First Flight`; `pipeline/build_airframes.py` adds a tagged `typecode`-only fallback for blank-model OpenSky `B52`/`B1` rows.
+  - `web/` mirrors the Week 3 columns, adds `EstimatedStatusBadge` on `/airframes/[id]`, and displays `Units Built`/`First Flight` on `/types/[id]`.
+  - Added `.github/workflows/ci.yml` (skipping the 2 live-Postgres checks via `-k "not raw_faa_acftref and not postgres"`), `.github/workflows/update-status.yml`, `.env.example`, `web/.env.example`, and `docs/DEPLOYMENT.md`.

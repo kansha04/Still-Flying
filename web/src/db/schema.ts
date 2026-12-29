@@ -21,6 +21,8 @@ export const aircraftTypes = pgTable(
     model: text("model").notNull(),
     variant: text("variant"),
     icaoTypeCode: text("icao_type_code"),
+    unitsBuiltText: text("units_built_text"),
+    firstFlight: date("first_flight"),
   },
   (t) => [unique("unique_manufacturer_model").on(t.manufacturer, t.model)]
 );
@@ -48,12 +50,34 @@ export const airframes = pgTable(
     variant: text("variant"),
     role: text("role"),
     dedupKey: text("dedup_key").unique("unique_airframe_dedup_key"),
+    estimatedStatus: text("estimated_status"),
+    statusConfidence: text("status_confidence"),
+    statusSource: text("status_source"),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    statusUpdatedAt: timestamp("status_updated_at", { withTimezone: true }),
+    statusNotes: text("status_notes"),
   },
   (t) => [
     index("idx_airframes_icao24_hex").on(t.icao24Hex),
     index("idx_airframes_registration").on(t.registration),
     index("idx_airframes_type_id").on(t.typeId),
+    index("idx_airframes_estimated_status").on(t.estimatedStatus),
   ]
+);
+
+export const statusOverrides = pgTable(
+  "status_overrides",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    matchScope: text("match_scope").notNull(),
+    matchValue: text("match_value").notNull(),
+    estimatedStatus: text("estimated_status").notNull(),
+    confidence: text("confidence").notNull(),
+    notes: text("notes"),
+    sourceUrl: text("source_url"),
+    effectiveDate: date("effective_date"),
+  },
+  (t) => [unique("unique_status_override").on(t.matchScope, t.matchValue)]
 );
 
 export const statusEvents = pgTable("status_events", {

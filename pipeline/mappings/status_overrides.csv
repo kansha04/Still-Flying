@@ -1,0 +1,6 @@
+match_scope,match_value,estimated_status,confidence,notes,source_url,effective_date
+type_variant,KC-10A,retired,high,"USAF retired its final KC-10A Extender in September 2024; registries may still list active.",https://en.wikipedia.org/wiki/McDonnell_Douglas_KC-10_Extender,2024-09-26
+type_code,CONC,retired,high,"All Concordes retired from commercial service in October 2003; survivors are static museum exhibits.",https://en.wikipedia.org/wiki/Concorde,2003-10-24
+type_code,VULC,retired,high,"Last flying Avro Vulcan (XH558) ceased flying in October 2015; remaining airframes are ground/museum displays.",https://en.wikipedia.org/wiki/Avro_Vulcan,2015-10-28
+type_code,COMT,retired,high,"De Havilland Comet retired from active service; survivors are preserved/static.",https://en.wikipedia.org/wiki/De_Havilland_Comet,1997-03-14
+type_code,LTNG,retired,high,"English Electric Lightning retired from RAF service in 1988; check curated notes before assuming airworthy.",https://en.wikipedia.org/wiki/English_Electric_Lightning,1988-06-30

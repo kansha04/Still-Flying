@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, ChevronLeft, ChevronRight, Globe, MapPin } from "lucide-react";
-import { OperatorName, RoleBadge, StatusBadge } from "@/components/Badges";
+import {
+  EstimatedStatusBadge,
+  OperatorName,
+  RoleBadge,
+  StatusBadge,
+} from "@/components/Badges";
 import { formatBuiltDate, ROLE_LABELS } from "@/lib/format";
 import {
   getAllTypesWithStats,
@@ -44,6 +49,7 @@ export default async function TypeDetailPage({
   const { type } = detail;
   const isRare = type.totalAirframes > 0 && type.totalAirframes <= 60;
   const totalPages = Math.max(1, Math.ceil(ledger.total / ledger.pageSize));
+  const hasEstimatedStatus = ledger.rows.some((r) => Boolean(r.estimatedStatus));
 
   // Featured switcher pills (keep current type first if not in featured set)
   const switcherCodes = ["DC10", "B722", "CONI", "CONC", "VC10", "A310"];
@@ -151,6 +157,31 @@ export default async function TypeDetailPage({
           <h1 className="font-display text-[32px] md:text-[42px] font-medium leading-[1.1] tracking-[-0.02em] text-on-surface">
             {type.manufacturer} {type.model}
           </h1>
+
+          {(type.unitsBuiltText || type.firstFlight) && (
+            <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-[12px]">
+              {type.unitsBuiltText && (
+                <div className="flex items-center gap-2">
+                  <dt className="font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Units Built
+                  </dt>
+                  <dd className="font-mono text-on-surface tabular-nums">
+                    {type.unitsBuiltText}
+                  </dd>
+                </div>
+              )}
+              {type.firstFlight && (
+                <div className="flex items-center gap-2">
+                  <dt className="font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    First Flight
+                  </dt>
+                  <dd className="font-mono text-on-surface tabular-nums">
+                    {type.firstFlight}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
 
           <p className="text-[16px] leading-[24px] text-on-surface-variant max-w-prose">
             {type.totalAirframes === 0
@@ -443,7 +474,7 @@ export default async function TypeDetailPage({
                   Built
                 </th>
                 <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  Registry Status
+                  {hasEstimatedStatus ? "Registry / Est. Status" : "Registry Status"}
                 </th>
                 <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
                   Operator / Custodian
@@ -494,7 +525,15 @@ export default async function TypeDetailPage({
                       {formatBuiltDate(row.builtDate)}
                     </td>
                     <td className="px-4 py-3.5">
-                      <StatusBadge status={row.registryStatus} />
+                      <div className="flex flex-col items-start gap-1.5">
+                        <StatusBadge status={row.registryStatus} />
+                        {row.estimatedStatus && (
+                          <EstimatedStatusBadge
+                            status={row.estimatedStatus}
+                            confidence={row.statusConfidence}
+                          />
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-[13px]">
                       <div>

@@ -22,6 +22,8 @@ export interface TypeSummary {
   model: string;
   variant: string | null;
   icaoTypeCode: string | null;
+  unitsBuiltText: string | null;
+  firstFlight: string | null;
   totalAirframes: number;
   faaActiveCount: number;
   openskyCount: number;
@@ -68,6 +70,8 @@ export interface AirframeRow {
   hasOpenSky: boolean;
   hasFaaDereg: boolean;
   registryStatus: RegistryStatus;
+  estimatedStatus: string | null;
+  statusConfidence: string | null;
 }
 
 export interface AirframeDetailData {
@@ -83,6 +87,12 @@ export interface AirframeDetailData {
   variant: string | null;
   role: string | null;
   dedupKey: string | null;
+  estimatedStatus: string | null;
+  statusConfidence: string | null;
+  statusSource: string | null;
+  lastSeenAt: string | null;
+  statusUpdatedAt: string | null;
+  statusNotes: string | null;
   operator: {
     id: number;
     name: string;
@@ -138,6 +148,8 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
     model: string;
     variant: string | null;
     icao_type_code: string | null;
+    units_built_text: string | null;
+    first_flight: string | null;
     total_airframes: string;
     faa_active_count: string;
     opensky_count: string;
@@ -160,13 +172,15 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
       t.model,
       t.variant,
       t.icao_type_code,
+      t.units_built_text,
+      t.first_flight::text AS first_flight,
       COUNT(p.id)::text AS total_airframes,
       COUNT(p.id) FILTER (WHERE p.has_master)::text AS faa_active_count,
       COUNT(p.id) FILTER (WHERE p.has_opensky)::text AS opensky_count,
       COUNT(p.id) FILTER (WHERE p.has_dereg AND NOT COALESCE(p.has_master, FALSE))::text AS dereg_count
     FROM aircraft_types t
     LEFT JOIN per_airframe p ON p.type_id = t.id
-    GROUP BY t.id, t.manufacturer, t.model, t.variant, t.icao_type_code
+    GROUP BY t.id, t.manufacturer, t.model, t.variant, t.icao_type_code, t.units_built_text, t.first_flight
     ORDER BY COUNT(p.id) DESC, t.manufacturer ASC, t.model ASC
   `);
 
@@ -176,6 +190,8 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
     model: r.model,
     variant: r.variant,
     icaoTypeCode: r.icao_type_code,
+    unitsBuiltText: r.units_built_text ?? null,
+    firstFlight: r.first_flight ?? null,
     totalAirframes: Number(r.total_airframes),
     faaActiveCount: Number(r.faa_active_count),
     openskyCount: Number(r.opensky_count),
@@ -252,6 +268,8 @@ export async function getTypeDetail(
     model: string;
     variant: string | null;
     icao_type_code: string | null;
+    units_built_text: string | null;
+    first_flight: string | null;
     total_airframes: string;
     faa_active_count: string;
     opensky_count: string;
@@ -275,6 +293,8 @@ export async function getTypeDetail(
       t.model,
       t.variant,
       t.icao_type_code,
+      t.units_built_text,
+      t.first_flight::text AS first_flight,
       COUNT(p.id)::text AS total_airframes,
       COUNT(p.id) FILTER (WHERE p.has_master)::text AS faa_active_count,
       COUNT(p.id) FILTER (WHERE p.has_opensky)::text AS opensky_count,
@@ -282,7 +302,7 @@ export async function getTypeDetail(
     FROM aircraft_types t
     LEFT JOIN per_airframe p ON p.type_id = t.id
     WHERE t.id = ${typeId}
-    GROUP BY t.id, t.manufacturer, t.model, t.variant, t.icao_type_code
+    GROUP BY t.id, t.manufacturer, t.model, t.variant, t.icao_type_code, t.units_built_text, t.first_flight
   `);
 
   const s = summaryRows[0];
@@ -355,6 +375,8 @@ export async function getTypeDetail(
       model: s.model,
       variant: s.variant,
       icaoTypeCode: s.icao_type_code,
+      unitsBuiltText: s.units_built_text ?? null,
+      firstFlight: s.first_flight ?? null,
       totalAirframes: Number(s.total_airframes),
       faaActiveCount: Number(s.faa_active_count),
       openskyCount: Number(s.opensky_count),
@@ -405,6 +427,8 @@ export async function getTypeAirframes(
     built_date: string | null;
     variant: string | null;
     role: string | null;
+    estimated_status: string | null;
+    status_confidence: string | null;
     operator_name: string | null;
     operator_country: string | null;
     has_master: boolean;
@@ -421,6 +445,8 @@ export async function getTypeAirframes(
         a.built_date::text AS built_date,
         a.variant,
         a.role,
+        a.estimated_status,
+        a.status_confidence,
         o.name AS operator_name,
         o.country AS operator_country,
         COALESCE(BOOL_OR(se.source = 'faa_master'), FALSE) AS has_master,
@@ -432,7 +458,9 @@ export async function getTypeAirframes(
       WHERE a.type_id = ${typeId}
       GROUP BY
         a.id, a.registration, a.icao24_hex, a.serial_number,
-        a.built_date, a.variant, a.role, o.name, o.country
+        a.built_date, a.variant, a.role,
+        a.estimated_status, a.status_confidence,
+        o.name, o.country
     ),
     filtered AS (
       SELECT *
@@ -493,6 +521,8 @@ export async function getTypeAirframes(
           hasOpenSky,
           hasFaaDereg,
         }),
+        estimatedStatus: r.estimated_status ?? null,
+        statusConfidence: r.status_confidence ?? null,
       };
     }),
   };
@@ -514,6 +544,12 @@ export async function getAirframeDetail(
     variant: string | null;
     role: string | null;
     dedup_key: string | null;
+    estimated_status: string | null;
+    status_confidence: string | null;
+    status_source: string | null;
+    last_seen_at: string | null;
+    status_updated_at: string | null;
+    status_notes: string | null;
     op_id: number | null;
     op_name: string | null;
     op_country: string | null;
@@ -533,6 +569,12 @@ export async function getAirframeDetail(
       a.variant,
       a.role,
       a.dedup_key,
+      a.estimated_status,
+      a.status_confidence,
+      a.status_source,
+      a.last_seen_at::text AS last_seen_at,
+      a.status_updated_at::text AS status_updated_at,
+      a.status_notes,
       o.id AS op_id,
       o.name AS op_name,
       o.country AS op_country,
@@ -583,6 +625,12 @@ export async function getAirframeDetail(
     variant: r.variant,
     role: r.role,
     dedupKey: r.dedup_key,
+    estimatedStatus: r.estimated_status ?? null,
+    statusConfidence: r.status_confidence ?? null,
+    statusSource: r.status_source ?? null,
+    lastSeenAt: r.last_seen_at ?? null,
+    statusUpdatedAt: r.status_updated_at ?? null,
+    statusNotes: r.status_notes ?? null,
     operator: r.op_id
       ? {
           id: Number(r.op_id),

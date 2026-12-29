@@ -2,6 +2,16 @@
 
 export type RegistryStatus = "faa_active" | "opensky_only" | "deregistered";
 
+export type EstimatedStatus =
+  | "active"
+  | "stored"
+  | "retired"
+  | "museum"
+  | "scrapped"
+  | "unknown";
+
+export type StatusConfidence = "high" | "medium" | "low";
+
 export const ROLE_LABELS: Record<string, string> = {
   passenger: "Passenger",
   freighter: "Freighter",
@@ -55,6 +65,58 @@ export function statusLabel(status: RegistryStatus): string {
       return "OpenSky Listed";
     case "deregistered":
       return "FAA Deregistered";
+  }
+}
+
+export function estimatedStatusLabel(
+  status: string | null | undefined
+): string {
+  if (!status) return "Unestimated";
+  switch (status.trim().toLowerCase()) {
+    case "active":
+      return "Active";
+    case "stored":
+      return "Stored";
+    case "retired":
+      return "Retired";
+    case "museum":
+      return "Museum / Preserved";
+    case "scrapped":
+      return "Scrapped";
+    case "unknown":
+      return "Unknown";
+    default:
+      return status;
+  }
+}
+
+export function confidenceLabel(
+  confidence: string | null | undefined
+): string {
+  if (!confidence) return "Unknown";
+  switch (confidence.trim().toLowerCase()) {
+    case "high":
+      return "High";
+    case "medium":
+      return "Medium";
+    case "low":
+      return "Low";
+    default:
+      return confidence;
+  }
+}
+
+export function statusSourceLabel(source: string | null | undefined): string {
+  if (!source) return "Unknown source";
+  switch (source.trim().toLowerCase()) {
+    case "curated_override":
+      return "Curated Override";
+    case "opensky_adsb":
+      return "OpenSky ADS-B";
+    case "registry_heuristic":
+      return "Registry Heuristic";
+    default:
+      return source;
   }
 }
 

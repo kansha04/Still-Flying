@@ -14,6 +14,7 @@ from build_airframes import (  # noqa: E402
     parse_faa_date,
     parse_iso_date,
     parse_year_as_date,
+    resolve_opensky_typecode_fallback,
     sanitize_faa_operator,
     OperatorInfo,
 )
@@ -128,3 +129,21 @@ def test_merge_prevents_cross_type_serial_collision():
         operator=None, operator_priority=99, event=None,
     )
     assert len(records) == 2
+
+
+def test_resolve_opensky_typecode_fallback():
+    # Blank mfr and mdl match known military typecodes (case/whitespace insensitive)
+    assert resolve_opensky_typecode_fallback("B52", "", "") == ("B52", "B-52", "military")
+    assert resolve_opensky_typecode_fallback(" b52 ", None, "   ") == ("B52", "B-52", "military")
+    assert resolve_opensky_typecode_fallback("B1", "", "") == ("B1", "B-1B", "military")
+    assert resolve_opensky_typecode_fallback("b1", None, None) == ("B1", "B-1B", "military")
+
+    # Non-blank mfr or mdl must never trigger fallback (avoid false positives like Buccaneer)
+    assert resolve_opensky_typecode_fallback("B1", "ADVANCED AVIATION", "BUCCANEER") is None
+    assert resolve_opensky_typecode_fallback("B1", "ROCKWELL", "") is None
+    assert resolve_opensky_typecode_fallback("B1", "", "B1B") is None
+    assert resolve_opensky_typecode_fallback("B52", "BOEING", "") is None
+
+    # Blank mfr and mdl with unknown/unsupported typecodes return None
+    for code in ("C172", "B2", "T144", "", None):
+        assert resolve_opensky_typecode_fallback(code, "", "") is None

@@ -1,5 +1,15 @@
-import { Lock } from "lucide-react";
 import {
+  Archive,
+  Clock,
+  HelpCircle,
+  Landmark,
+  Lock,
+  Radio,
+  Trash2,
+} from "lucide-react";
+import {
+  confidenceLabel,
+  estimatedStatusLabel,
   isPrivateOwner,
   ROLE_LABELS,
   statusLabel,
@@ -29,6 +39,57 @@ export function StatusBadge({ status }: { status: RegistryStatus }) {
     >
       <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} aria-hidden="true" />
       {statusLabel(status)}
+    </span>
+  );
+}
+
+export function EstimatedStatusBadge({
+  status,
+  confidence,
+}: {
+  status: string | null | undefined;
+  confidence?: string | null | undefined;
+}) {
+  const key = (status ?? "").trim().toLowerCase();
+  const label = estimatedStatusLabel(key || null);
+  const confText = confidence ? confidenceLabel(confidence) : null;
+
+  const styleMap: Record<string, string> = {
+    active:
+      "border-status-airworthy/60 text-status-airworthy bg-status-airworthy/5",
+    stored: "border-status-stored/60 text-status-stored bg-status-stored/5",
+    retired: "border-status-static/70 text-status-static bg-surface-low",
+    museum: "border-outline text-on-surface bg-surface-low",
+    scrapped: "border-secondary/60 text-secondary bg-secondary/5",
+    unknown: "border-outline-variant text-on-surface-variant bg-surface-low/50",
+  };
+  const pillStyle =
+    styleMap[key] ??
+    "border-outline-variant text-on-surface-variant bg-surface-low/40";
+
+  let Icon = HelpCircle;
+  if (key === "active") Icon = Radio;
+  else if (key === "stored") Icon = Archive;
+  else if (key === "retired") Icon = Clock;
+  else if (key === "museum") Icon = Landmark;
+  else if (key === "scrapped") Icon = Trash2;
+
+  const tooltip = key
+    ? `Estimated current use: ${label}${confText ? ` (${confText} confidence)` : ""} — separate from registry listings and static built-as role`
+    : "Estimated current use has not been computed yet";
+
+  return (
+    <span
+      title={tooltip}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-dashed font-mono text-[10px] font-medium uppercase tracking-[0.4px] whitespace-nowrap ${pillStyle}`}
+    >
+      <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
+      <span>{label}</span>
+      {key && confText && (
+        <span className="opacity-75" aria-label={`${confText} confidence`}>
+          · {confText}
+        </span>
+      )}
     </span>
   );
 }

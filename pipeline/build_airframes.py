@@ -246,6 +246,24 @@ def resolve_match(source: str, mfr: str, mdl: str, type_map: dict):
     return classify_classic(norm_mfr, norm_mdl)
 
 
+OPENSKY_BLANK_TYPECODE_MAP = {
+    "B52": ("B52", "B-52", "military"),
+    "B1": ("B1", "B-1B", "military"),
+}
+
+
+def resolve_opensky_typecode_fallback(
+    typecode: str | None,
+    mfr: str | None,
+    mdl: str | None,
+) -> tuple[str, str, str] | None:
+    """Fallback for OpenSky rows with blank mfr and model that carry a known military typecode."""
+    if normalize_key(mfr) or normalize_key(mdl):
+        return None
+    code = normalize_key(typecode)
+    return OPENSKY_BLANK_TYPECODE_MAP.get(code)
+
+
 def _pick_dedup_key(
     type_id: int,
     serial: str | None,
@@ -472,16 +490,22 @@ def build_airframes(conn):
             """
             SELECT icao24, registration, serial_number, built,
                    operator, operator_icao, operator_iata, owner, country,
-                   timestamp, first_seen, manufacturer_name, model
+                   timestamp, first_seen, manufacturer_name, model, typecode
             FROM raw_opensky_aircraft
             WHERE COALESCE(manufacturer_name, '') <> ''
                OR COALESCE(model, '') <> ''
+               OR UPPER(TRIM(COALESCE(typecode, ''))) IN ('B52', 'B1')
             """
         )
         for row in cur.fetchall():
             (icao24, reg, serial, built, operator, op_icao, op_iata,
-             owner, country, ts, first_seen, mfr, mdl) = row
+             owner, country, ts, first_seen, mfr, mdl, typecode) = row
+            event_notes = None
             match = resolve_match("opensky", mfr, mdl, type_map)
+            if not match:
+                match = resolve_opensky_typecode_fallback(typecode, mfr, mdl)
+                if match:
+                    event_notes = "matched via opensky typecode only (blank mfr/model)"
             if not match:
                 continue
             type_code, variant, role = match
@@ -510,6 +534,7 @@ def build_airframes(conn):
                 status="listed",
                 occurred_at=parse_iso_timestamp(ts) or parse_iso_timestamp(first_seen),
                 source="opensky",
+                notes=event_notes,
             )
             if _merge_airframe(
                 records, hex_index, reg_index,

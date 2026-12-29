@@ -87,3 +87,16 @@ Foreign Aircraft
 - **Why manufacturer gating matters here:** Short model strings like `RJ-32`, `C-97` (Boeing Stratofreighter), `EMD8R9`, and `EMB-500` (mistagged `B461` in OpenSky) collide with homebuilts or other types if matched without manufacturer checks.
 - **Count check (all 8 under real-world production totals):** `DC-3` **2,027**, `MD-80` **1,103** (1,191 built), `DC-9` **806** (976 built), `DC-6` **529** (704 built), `DC-4` **522** (1,241 built), `DC-8` **494** (556 built), `Constellation` **312** (856 built), `BAe 146 / Avro RJ` **293** (394 built).
 - **Catalog complete (`48 / 52` populated):** The only 4 remaining types with 0 mapped airframes are `Tu-144` (0 raw rows), `B-2 Spirit` (0 raw rows), `B-52 Stratofortress` (59 blank-model OpenSky rows), and `B-1B Lancer` (7 blank-model OpenSky rows).
+
+## Week 3 Status & Coverage Notes
+
+*(Implemented in code; run `migrations/week3_schema_updates.sql`, `seed_aircraft_types.py`, `pipeline/build_airframes.py`, and `pipeline/estimate_status.py` locally to populate Postgres.)*
+
+- **Curated fleet retirements (`pipeline/mappings/status_overrides.csv`):** Registry and OpenSky metadata lag real-world retirements (for example, OpenSky still lists KC-10A airframes under Air Mobility Command after the USAF retired them in September 2024). Curated overrides cover verified fleet-wide retirements so dynamic `estimated_status` does not overstate active fleets:
+  - **KC-10A** (retired September 2024)
+  - **Concorde** (retired 2003)
+  - **Avro Vulcan** (last flight / retired 2015)
+  - **de Havilland Comet** (retired)
+  - **English Electric Lightning** (retired)
+- **Blank-model `B-52` / `B-1B` fallback vs. zero-row types:** `pipeline/build_airframes.py` now includes an OpenSky `typecode`-only fallback for blank-model **`B52`** (**59** rows) and **`B1`** (**7** rows), tagged in `status_events.notes` so downstream consumers can distinguish them from full manufacturer+model matches. **`Tu-144`** and **`B-2 Spirit`** still have **0** raw rows in both FAA and OpenSky staging tables.
+- **`N9307` MiG-21 serial quirk:** As noted in §5 above, `N9307` (`ace8f6`) appears with serial `96004307` in one source and truncated `004307` in the other. This single edge case is intentionally left documented rather than riskily generalizing arbitrary serial-prefix stripping across other types.
