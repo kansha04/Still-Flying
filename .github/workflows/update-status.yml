@@ -2,9 +2,25 @@ name: Update Estimated Status
 
 on:
   schedule:
-    # Weekly on Sundays at 06:00 UTC
-    - cron: "0 6 * * 0"
+    # Daily at 06:00 UTC (OpenSky /api/flights/aircraft supports up to a 2-day window)
+    - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max airframes to query via OpenSky"
+        required: false
+        default: "100"
+        type: string
+      lookback_days:
+        description: "OpenSky lookback window in days (max 2)"
+        required: false
+        default: "2"
+        type: string
+      dry_run:
+        description: "Run without committing DB writes"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -23,7 +39,7 @@ jobs:
             {
               echo "### Scheduled status update skipped"
               echo ""
-              echo "\`DATABASE_URL\` repository secret is not configured. Add it under **Settings -> Secrets and variables -> Actions** to enable weekly OpenSky status updates."
+              echo "\`DATABASE_URL\` repository secret is not configured. Add it under **Settings -> Secrets and variables -> Actions** to enable daily OpenSky status updates."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::DATABASE_URL secret is not configured; skipping status update."
           else
@@ -51,4 +67,12 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
-        run: python pipeline/estimate_status.py --fetch-opensky --limit 100
+          LIMIT: ${{ inputs.limit || '100' }}
+          LOOKBACK_DAYS: ${{ inputs.lookback_days || '2' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python pipeline/estimate_status.py --fetch-opensky --skip-migrations --limit "$LIMIT" --lookback-days "$LOOKBACK_DAYS" --dry-run
+          else
+            python pipeline/estimate_status.py --fetch-opensky --skip-migrations --limit "$LIMIT" --lookback-days "$LOOKBACK_DAYS"
+          fi

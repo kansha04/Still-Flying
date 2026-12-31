@@ -56,12 +56,17 @@ export const airframes = pgTable(
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     statusUpdatedAt: timestamp("status_updated_at", { withTimezone: true }),
     statusNotes: text("status_notes"),
+    faaStatusCode: text("faa_status_code"),
+    faaAirWorthDate: text("faa_air_worth_date"),
+    faaExpirationDate: text("faa_expiration_date"),
+    openskyCheckedAt: timestamp("opensky_checked_at", { withTimezone: true }),
   },
   (t) => [
     index("idx_airframes_icao24_hex").on(t.icao24Hex),
     index("idx_airframes_registration").on(t.registration),
     index("idx_airframes_type_id").on(t.typeId),
     index("idx_airframes_estimated_status").on(t.estimatedStatus),
+    index("idx_airframes_opensky_checked_at").on(t.openskyCheckedAt),
   ]
 );
 

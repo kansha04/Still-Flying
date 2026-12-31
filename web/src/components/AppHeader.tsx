@@ -28,10 +28,10 @@ export function AppHeader({ totalAirframes }: { totalAirframes: number }) {
 
   return (
     <header className="border-b border-outline-variant bg-surface-lowest sticky top-0 z-30">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
-          className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm shrink-0"
+          className="flex items-center gap-2 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm shrink-0"
         >
           <svg
             width="24"
@@ -54,14 +54,14 @@ export function AppHeader({ totalAirframes }: { totalAirframes: number }) {
               fill="currentColor"
             />
           </svg>
-          <span className="font-display text-[18px] font-medium tracking-tight text-on-surface">
+          <span className="font-display text-[15px] sm:text-[18px] font-medium tracking-tight text-on-surface">
             STILL-FLYING?
           </span>
         </Link>
 
         <nav
           aria-label="Primary"
-          className="flex items-center gap-5 md:gap-8 h-full overflow-x-auto"
+          className="flex items-center gap-3 sm:gap-5 md:gap-8 h-full min-w-0 overflow-x-auto"
         >
           {NAV_ITEMS.map((item) => {
             const active = item.match(pathname);
@@ -70,7 +70,7 @@ export function AppHeader({ totalAirframes }: { totalAirframes: number }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`h-full inline-flex items-center whitespace-nowrap border-b-2 text-[14px] font-medium tracking-[0.2px] transition-colors duration-120 ${
+                className={`h-full inline-flex items-center whitespace-nowrap border-b-2 text-[13px] sm:text-[14px] font-medium tracking-[0.2px] transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm ${
                   active
                     ? "border-secondary text-on-surface"
                     : "border-transparent text-on-surface-variant hover:text-on-surface"

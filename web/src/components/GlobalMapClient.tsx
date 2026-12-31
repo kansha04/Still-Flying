@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { OperatorName } from "./Badges";
+import { getTypeContextNote } from "@/lib/format";
 import type {
   ExplorerOperator,
   ExplorerStation,
@@ -27,12 +28,21 @@ export function GlobalMapClient({
     stations[0]?.country ?? null
   );
 
-  const activeStation =
-    stations.find((s) => s.country === selectedCountry) ?? stations[0] ?? null;
+  const validSelectedCountry =
+    selectedCountry && stations.some((st) => st.country === selectedCountry)
+      ? selectedCountry
+      : null;
 
-  const visibleOperators = selectedCountry
-    ? operators.filter((o) => o.country === selectedCountry)
+  const activeStation =
+    stations.find((st) => st.country === validSelectedCountry) ??
+    stations[0] ??
+    null;
+
+  const visibleOperators = validSelectedCountry
+    ? operators.filter((o) => o.country === validSelectedCountry)
     : operators;
+
+  const contextNote = getTypeContextNote(selectedType.icaoTypeCode);
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,34 +149,43 @@ export function GlobalMapClient({
               </g>
 
               {/* Interactive Country Pins */}
-              {stations.map((s) => {
-                const isSelected = activeStation?.country === s.country;
+              {stations.map((st) => {
+                const isSelected = activeStation?.country === st.country;
                 const fillClass = isSelected
                   ? "fill-secondary"
-                  : s.activeCount > 0
+                  : st.activeCount > 0
                     ? "fill-status-airworthy"
-                    : s.openskyCount > 0
+                    : st.openskyCount > 0
                       ? "fill-status-stored"
                       : "fill-status-static";
                 const haloR = Math.min(
                   20,
-                  Math.max(8, 6 + Math.round(Math.log2(s.totalCount + 1) * 2))
+                  Math.max(8, 6 + Math.round(Math.log2(st.totalCount + 1) * 2))
                 );
+                const handleToggle = () =>
+                  setSelectedCountry(
+                    validSelectedCountry === st.country ? null : st.country
+                  );
 
                 return (
                   <g
-                    key={s.country}
-                    transform={`translate(${s.x}, ${s.y})`}
-                    onClick={() =>
-                      setSelectedCountry(
-                        selectedCountry === s.country ? null : s.country
-                      )
-                    }
-                    className="cursor-pointer"
+                    key={st.country}
+                    transform={`translate(${st.x}, ${st.y})`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select ${st.country}: ${st.totalCount} indexed hulls`}
+                    onClick={handleToggle}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleToggle();
+                      }
+                    }}
+                    className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <title>
-                      {s.country}: {s.totalCount} hulls ({s.activeCount} FAA
-                      active, {s.openskyCount} OpenSky)
+                      {st.country}: {st.totalCount} hulls ({st.activeCount} FAA
+                      active, {st.openskyCount} OpenSky)
                     </title>
                     <circle
                       r={isSelected ? haloR + 4 : haloR}
@@ -185,9 +204,11 @@ export function GlobalMapClient({
 
           <div className="px-5 py-3.5 border-t border-outline-variant bg-surface-low flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] text-on-surface-variant">
-              {selectedCountry
-                ? `Filtering custodians in ${selectedCountry}. Click the pin again to show all regions.`
-                : "Select any region pin on the map to filter operators & custodians."}
+              {validSelectedCountry
+                ? `Filtering custodians in ${validSelectedCountry}. Click the pin again to show all regions.`
+                : stations.length > 0
+                  ? "Select any region pin on the map to filter operators & custodians."
+                  : "No operator country coordinates are recorded for this type."}
             </span>
             <Link
               href={`/types/${selectedType.id}`}
@@ -208,69 +229,90 @@ export function GlobalMapClient({
             <h2 className="font-display text-[18px] font-medium text-on-surface">
               Operators &amp; Custodians
             </h2>
-            {selectedCountry ? (
+            {validSelectedCountry ? (
               <button
                 type="button"
                 onClick={() => setSelectedCountry(null)}
                 className="font-mono text-[11px] uppercase text-secondary hover:underline cursor-pointer"
               >
-                Clear ({selectedCountry})
+                Clear ({validSelectedCountry})
               </button>
             ) : (
               <span className="font-mono text-[12px] text-on-surface-variant">
-                TOP {operators.length}
+                {operators.length > 0 ? `TOP ${operators.length}` : "0 LISTED"}
               </span>
             )}
           </div>
 
-          <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
-            {(visibleOperators.length > 0 ? visibleOperators : operators).map(
-              (op) => {
-                const highlight = selectedCountry === op.country;
-                return (
-                  <button
-                    key={op.id}
-                    type="button"
-                    onClick={() => setSelectedCountry(op.country)}
-                    className={`text-left p-4 rounded border bg-surface-lowest flex flex-col gap-1.5 transition-colors duration-120 cursor-pointer ${
-                      highlight
-                        ? "border-primary"
-                        : "border-outline-variant hover:border-primary"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full gap-2">
-                      <span className="font-mono text-[12px] tabular-nums text-on-surface-variant">
-                        {op.totalCount.toLocaleString()}{" "}
-                        {op.totalCount === 1 ? "HULL" : "HULLS"}
-                        {op.icaoCode ? ` · ${op.icaoCode}` : ""}
-                      </span>
-                      <span
-                        className={`font-mono text-[11px] uppercase ${
-                          op.activeCount > 0
-                            ? "text-status-airworthy"
+          {operators.length === 0 ? (
+            <div className="p-5 rounded border border-outline-variant bg-surface-lowest flex flex-col gap-3">
+              <span className="self-start px-2 py-0.5 rounded bg-surface-low border border-outline-variant font-mono text-[11px] uppercase tracking-[0.6px] text-secondary">
+                {contextNote?.badge ?? "No Operator Metadata"}
+              </span>
+              <p className="text-[13px] leading-relaxed text-on-surface-variant">
+                {contextNote?.detail ??
+                  `None of the ${selectedType.totalAirframes.toLocaleString()} indexed ${selectedType.manufacturer} ${selectedType.model} airframes carry operator or country attribution in FAA or OpenSky metadata, so regional pins and custodian cards cannot be plotted.`}
+              </p>
+              <Link
+                href={`/types/${selectedType.id}`}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-on-surface hover:text-secondary transition-colors duration-120 pt-1"
+              >
+                <span>
+                  Inspect {selectedType.totalAirframes.toLocaleString()} individual tail &amp; hex records
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+              {(visibleOperators.length > 0 ? visibleOperators : operators).map(
+                (op) => {
+                  const highlight = validSelectedCountry === op.country;
+                  return (
+                    <button
+                      key={op.id}
+                      type="button"
+                      onClick={() => setSelectedCountry(op.country)}
+                      className={`text-left p-4 rounded border bg-surface-lowest flex flex-col gap-1.5 transition-colors duration-120 cursor-pointer ${
+                        highlight
+                          ? "border-primary"
+                          : "border-outline-variant hover:border-primary"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full gap-2">
+                        <span className="font-mono text-[12px] tabular-nums text-on-surface-variant">
+                          {op.totalCount.toLocaleString()}{" "}
+                          {op.totalCount === 1 ? "HULL" : "HULLS"}
+                          {op.icaoCode ? ` · ${op.icaoCode}` : ""}
+                        </span>
+                        <span
+                          className={`font-mono text-[11px] uppercase ${
+                            op.activeCount > 0
+                              ? "text-status-airworthy"
+                              : op.openskyCount > 0
+                                ? "text-status-stored"
+                                : "text-status-static"
+                          }`}
+                        >
+                          {op.activeCount > 0
+                            ? `${op.activeCount} FAA Active`
                             : op.openskyCount > 0
-                              ? "text-status-stored"
-                              : "text-status-static"
-                        }`}
-                      >
-                        {op.activeCount > 0
-                          ? `${op.activeCount} FAA Active`
-                          : op.openskyCount > 0
-                            ? `${op.openskyCount} OpenSky`
-                            : "Historical"}
-                      </span>
-                    </div>
-                    <div className="text-[15px] font-semibold text-on-surface">
-                      <OperatorName name={op.name} />
-                    </div>
-                    <div className="text-[13px] text-on-surface-variant">
-                      {op.country}
-                    </div>
-                  </button>
-                );
-              }
-            )}
-          </div>
+                              ? `${op.openskyCount} OpenSky`
+                              : "Historical"}
+                        </span>
+                      </div>
+                      <div className="text-[15px] font-semibold text-on-surface">
+                        <OperatorName name={op.name} />
+                      </div>
+                      <div className="text-[13px] text-on-surface-variant">
+                        {op.country}
+                      </div>
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          )}
         </aside>
       </div>
     </div>

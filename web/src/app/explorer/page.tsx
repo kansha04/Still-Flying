@@ -1,7 +1,53 @@
+import type { Metadata } from "next";
 import { GlobalMapClient } from "@/components/GlobalMapClient";
 import { getAllTypesWithStats, getExplorerData } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const rawType = sp.type?.trim();
+  const defaultTitle = "Global Map & Operator Explorer";
+  const defaultDescription =
+    "Interactive global airframe distribution map and operator directory across 52 classic civil, military, and historic aircraft types.";
+
+  if (!rawType) {
+    return {
+      title: defaultTitle,
+      description: defaultDescription,
+    };
+  }
+
+  const requestedId = Number(rawType);
+  if (!Number.isFinite(requestedId)) {
+    return {
+      title: defaultTitle,
+      description: defaultDescription,
+    };
+  }
+
+  try {
+    const types = await getAllTypesWithStats();
+    const selectedType = types.find((t) => t.id === requestedId);
+    if (selectedType) {
+      return {
+        title: `${selectedType.manufacturer} ${selectedType.model} — Global Map`,
+        description: `Global airframe distribution and operator directory for the ${selectedType.manufacturer} ${selectedType.model} (${selectedType.totalAirframes.toLocaleString()} indexed hulls).`,
+      };
+    }
+  } catch {
+    // Fall back to generic Explorer metadata if DB is unreachable
+  }
+
+  return {
+    title: defaultTitle,
+    description: defaultDescription,
+  };
+}
 
 export default async function ExplorerPage({
   searchParams,

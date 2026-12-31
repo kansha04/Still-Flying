@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
-import { classifyTypeCategory } from "@/lib/format";
+import { EstimatedStatusBadge } from "@/components/Badges";
+import {
+  classifyTypeCategory,
+  getEstimatedTotal,
+  getTypeContextNote,
+} from "@/lib/format";
 import type { DirectAirframeHit, GlobalStats, TypeSummary } from "@/lib/queries";
 
 type Scope = "all" | "civil" | "military" | "historic";
@@ -171,33 +176,42 @@ export function SearchLandingClient({
 
           {/* Live Suggestions Box */}
           <div className="mt-3 rounded border border-outline-variant bg-surface-lowest divide-y divide-outline-variant">
-            {suggestions.map((t) => (
-              <Link
-                key={t.id}
-                href={`/types/${t.id}`}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 hover:bg-surface-low transition-colors duration-120"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-[12px] font-medium px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface shrink-0">
-                    {t.icaoTypeCode ?? "—"}
-                  </span>
-                  <span className="text-[14px] text-on-surface truncate">
-                    {t.manufacturer} {t.model}
-                  </span>
-                </div>
-                <span
-                  className={`font-mono text-[12px] tabular-nums shrink-0 ${
-                    t.faaActiveCount > 0
-                      ? "text-status-airworthy"
-                      : "text-on-surface-variant"
-                  }`}
+            {suggestions.map((t) => {
+              const estTotal = getEstimatedTotal(t);
+              const contextNote = getTypeContextNote(t.icaoTypeCode);
+              const isGreen =
+                estTotal > 0 ? t.estActiveCount > 0 : t.faaActiveCount > 0;
+              const summaryText =
+                t.totalAirframes === 0
+                  ? contextNote?.badge ?? "0 registry records"
+                  : estTotal > 0
+                  ? `${t.estActiveCount.toLocaleString()} est. active · ${t.totalAirframes.toLocaleString()} indexed`
+                  : `${t.totalAirframes.toLocaleString()} indexed · ${t.faaActiveCount.toLocaleString()} FAA active`;
+
+              return (
+                <Link
+                  key={t.id}
+                  href={`/types/${t.id}`}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 hover:bg-surface-low transition-colors duration-120"
                 >
-                  {t.totalAirframes > 0
-                    ? `${t.totalAirframes.toLocaleString()} indexed · ${t.faaActiveCount.toLocaleString()} FAA active`
-                    : "0 registry records"}
-                </span>
-              </Link>
-            ))}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="font-mono text-[12px] font-medium px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface shrink-0">
+                      {t.icaoTypeCode ?? "—"}
+                    </span>
+                    <span className="text-[14px] text-on-surface truncate">
+                      {t.manufacturer} {t.model}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-mono text-[12px] tabular-nums shrink-0 ${
+                      isGreen ? "text-status-airworthy" : "text-on-surface-variant"
+                    }`}
+                  >
+                    {summaryText}
+                  </span>
+                </Link>
+              );
+            })}
 
             {query.trim().length >= 3 && (directHits.length > 0 || loadingHits) && (
               <div className="bg-surface-low/60">
@@ -211,18 +225,27 @@ export function SearchLandingClient({
                     <Link
                       key={h.id}
                       href={`/airframes/${h.id}`}
-                      className="flex items-center justify-between gap-4 px-4 py-2.5 hover:bg-surface-low transition-colors duration-120"
+                      className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface-low transition-colors duration-120"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="font-mono text-[13px] font-medium tabular-nums text-on-surface">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-[13px] font-medium tabular-nums text-on-surface shrink-0">
                           {h.registration ?? h.icao24Hex ?? `MSN ${h.serialNumber}`}
                         </span>
-                        <span className="font-mono text-[11px] text-on-surface-variant">
-                          {h.icao24Hex ?? ""}
-                        </span>
+                        {h.icao24Hex && (
+                          <span className="font-mono text-[11px] text-on-surface-variant shrink-0">
+                            {h.icao24Hex}
+                          </span>
+                        )}
                         <span className="text-[13px] text-on-surface-variant truncate">
                           {h.variant ?? h.typeName}
                         </span>
+                        {h.estimatedStatus && (
+                          <EstimatedStatusBadge
+                            status={h.estimatedStatus}
+                            confidence={h.statusConfidence}
+                            showConfidence={false}
+                          />
+                        )}
                       </div>
                       <span className="text-[12px] text-on-surface-variant truncate max-w-[200px]">
                         {h.operatorName ?? "—"}
@@ -316,6 +339,34 @@ export function SearchLandingClient({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredTypes.map((t) => {
             const populated = t.totalAirframes > 0;
+            const estTotal = getEstimatedTotal(t);
+            const contextNote = getTypeContextNote(t.icaoTypeCode);
+            const storedMuseumCount = t.estStoredCount + t.estMuseumCount;
+
+            let pillTone = "text-on-surface-variant";
+            let dotTone = "bg-status-static";
+            let pillLabel = "Indexed";
+
+            if (estTotal > 0) {
+              if (t.estActiveCount > 0) {
+                pillTone = "text-status-airworthy";
+                dotTone = "bg-status-airworthy";
+                pillLabel = `${t.estActiveCount.toLocaleString()} est. active`;
+              } else if (storedMuseumCount > 0) {
+                pillTone = "text-status-stored";
+                dotTone = "bg-status-stored";
+                pillLabel = `${storedMuseumCount.toLocaleString()} stored / museum`;
+              } else {
+                pillTone = "text-status-static";
+                dotTone = "bg-status-static";
+                pillLabel = "0 est. active";
+              }
+            } else if (t.faaActiveCount > 0) {
+              pillTone = "text-status-airworthy";
+              dotTone = "bg-status-airworthy";
+              pillLabel = `${t.faaActiveCount.toLocaleString()} FAA`;
+            }
+
             return (
               <Link
                 key={t.id}
@@ -324,29 +375,22 @@ export function SearchLandingClient({
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[12px] font-medium px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface truncate max-w-[160px]">
+                    <span className="font-mono text-[12px] font-medium px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface truncate max-w-[130px]">
                       {t.icaoTypeCode ?? "—"}
                     </span>
                     {populated ? (
                       <span
-                        className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase ${
-                          t.faaActiveCount > 0
-                            ? "text-status-airworthy"
-                            : "text-on-surface-variant"
-                        }`}
+                        className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tabular-nums whitespace-nowrap shrink-0 ${pillTone}`}
                       >
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            t.faaActiveCount > 0
-                              ? "bg-status-airworthy"
-                              : "bg-status-static"
-                          }`}
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotTone}`}
+                          aria-hidden="true"
                         />
-                        {t.faaActiveCount > 0 ? `${t.faaActiveCount} FAA` : "Indexed"}
+                        {pillLabel}
                       </span>
                     ) : (
-                      <span className="font-mono text-[11px] uppercase text-outline">
-                        0 records
+                      <span className="font-mono text-[11px] uppercase text-outline whitespace-nowrap shrink-0">
+                        0 indexed hulls
                       </span>
                     )}
                   </div>
@@ -360,14 +404,14 @@ export function SearchLandingClient({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-[12px] tabular-nums text-on-surface-variant">
-                  <span>
+                <div className="pt-3 border-t border-outline-variant flex items-center justify-between gap-2 font-mono text-[12px] tabular-nums text-on-surface-variant">
+                  <span className="truncate">
                     {populated
-                      ? `${t.totalAirframes.toLocaleString()} hulls`
-                      : "No FAA / OS match"}
+                      ? `${t.totalAirframes.toLocaleString()} indexed`
+                      : contextNote?.badge ?? "Outside civil registries"}
                   </span>
-                  <span>
-                    {t.openskyCount > 0 ? `${t.openskyCount} OpenSky` : "→"}
+                  <span className="shrink-0">
+                    {populated ? `${t.faaActiveCount.toLocaleString()} FAA` : "→"}
                   </span>
                 </div>
               </Link>

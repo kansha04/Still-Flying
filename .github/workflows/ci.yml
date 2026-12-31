@@ -50,8 +50,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      # Note: web/ does not have an ESLint config yet, so `next lint` prompts interactively.
-      # Re-enable `npm run lint` once eslint.config.* / .eslintrc.json is added.
+      - name: Lint
+        run: npm run lint
+
       - name: Build
         env:
           # web/src/db/index.ts checks DATABASE_URL at module evaluation time;

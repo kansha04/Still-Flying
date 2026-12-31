@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.example
+!web/.env.example
 .idea
 database.ini
 .DS_Store

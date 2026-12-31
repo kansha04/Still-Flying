@@ -359,3 +359,230 @@ export const COUNTRY_MAP_COORDS: Record<
   Kenya: { x: 562, y: 268, coordsLabel: "0.0° N, 37.9° E" },
   Nigeria: { x: 495, y: 242, coordsLabel: "9.1° N, 8.7° E" },
 };
+
+export const ESTIMATED_STATUS_OPTIONS: {
+  id: EstimatedStatus;
+  label: string;
+}[] = [
+  { id: "active", label: "Active" },
+  { id: "stored", label: "Stored" },
+  { id: "museum", label: "Museum" },
+  { id: "retired", label: "Retired" },
+  { id: "scrapped", label: "Scrapped" },
+  { id: "unknown", label: "Unknown" },
+];
+
+export function getEstimatedTotal(counts: {
+  estActiveCount: number;
+  estStoredCount: number;
+  estMuseumCount: number;
+  estRetiredCount: number;
+  estScrappedCount: number;
+  estUnknownCount: number;
+}): number {
+  return (
+    counts.estActiveCount +
+    counts.estStoredCount +
+    counts.estMuseumCount +
+    counts.estRetiredCount +
+    counts.estScrappedCount +
+    counts.estUnknownCount
+  );
+}
+
+/**
+ * Expand aircraft_types.icao_type_code strings like "DC81–DC87" or "A30B / A306"
+ * into normalized uppercase ICAO codes (mirrors pipeline/estimate_status.py).
+ */
+export function expandIcaoCodes(rawCode: string | null | undefined): string[] {
+  if (!rawCode) return [];
+  const upper = rawCode.toUpperCase();
+  const rng = /^\s*([A-Z]+)(\d+)\s*[–-]\s*\1(\d+)\s*$/.exec(upper);
+  if (rng) {
+    const prefix = rng[1];
+    const start = Number(rng[2]);
+    const end = Number(rng[3]);
+    if (start <= end) {
+      const out: string[] = [];
+      for (let n = start; n <= end; n++) {
+        out.push(`${prefix}${n}`);
+      }
+      return out;
+    }
+  }
+  return upper
+    .split(/[/–]/)
+    .map((part) => part.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+}
+
+export function safeExternalUrl(
+  rawUrl: string | null | undefined
+): { href: string; hostname: string } | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return {
+      href: parsed.toString(),
+      hostname: parsed.hostname.replace(/^www\./, ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface RegistryDiscrepancy {
+  severity: "critical" | "warning";
+  headline: string;
+  explanation: string;
+}
+
+export function getRegistryDiscrepancy(data: {
+  hasFaaMaster: boolean;
+  hasOpenSky: boolean;
+  hasFaaDereg: boolean;
+  estimatedStatus: string | null;
+  statusSource: string | null;
+}): RegistryDiscrepancy | null {
+  const est = (data.estimatedStatus ?? "").trim().toLowerCase();
+  if (!est || est === "unknown") return null;
+
+  const nonActive = new Set(["scrapped", "retired", "museum", "stored"]);
+
+  // 1. FAA Active certificate contradicts non-active estimated status
+  if (data.hasFaaMaster && nonActive.has(est)) {
+    const estText = estimatedStatusLabel(est);
+    const srcText =
+      data.statusSource === "curated_override"
+        ? "Curated Override"
+        : "FAA / Registry Heuristics";
+    return {
+      severity: est === "scrapped" ? "critical" : "warning",
+      headline: `Registry Lag Detected · FAA Active vs. ${estText}`,
+      explanation: `This airframe still appears on the US FAA MASTER active register, but is estimated as ${estText} via ${srcText}. FAA certificates remain open for up to 7 years and frequently lag scrapping, retirement, or museum placement.`,
+    };
+  }
+
+  // 2. OpenSky listing contradicts curated non-active override
+  if (
+    !data.hasFaaMaster &&
+    data.hasOpenSky &&
+    data.statusSource === "curated_override" &&
+    nonActive.has(est)
+  ) {
+    const estText = estimatedStatusLabel(est);
+    return {
+      severity: est === "scrapped" ? "critical" : "warning",
+      headline: `Registry Lag Detected · OpenSky Listed vs. ${estText}`,
+      explanation: `This hull still appears in the OpenSky August 2025 metadata snapshot, but a curated override marks it as ${estText}. Static metadata snapshots lag real-world fleet retirements.`,
+    };
+  }
+
+  // 3. Deregistered-only record contradicts active ADS-B / curated estimate
+  if (!data.hasFaaMaster && !data.hasOpenSky && data.hasFaaDereg && est === "active") {
+    return {
+      severity: "warning",
+      headline: "Registry Lag Detected · FAA Deregistered vs. Active",
+      explanation:
+        "US FAA records show this hull as deregistered, but recent ADS-B telemetry or a curated override indicates active operations (for example, under a foreign registration).",
+    };
+  }
+
+  return null;
+}
+
+export function buildStaleStatusIssueUrl(data: {
+  id: number;
+  manufacturer: string;
+  model: string;
+  icaoTypeCode: string | null;
+  variant: string | null;
+  registration: string | null;
+  icao24Hex: string | null;
+  serialNumber: string | null;
+  registryStatus: RegistryStatus;
+  estimatedStatus: string | null;
+  statusConfidence: string | null;
+  statusSource: string | null;
+}): string {
+  const ident =
+    data.registration ??
+    (data.icao24Hex ? data.icao24Hex.toUpperCase() : null) ??
+    (data.serialNumber ? `MSN ${data.serialNumber}` : `Airframe #${data.id}`);
+
+  const title = `Status update: ${ident} (${data.manufacturer} ${data.model})`;
+  const body = [
+    "### Airframe Reference",
+    `- **Page:** \`/airframes/${data.id}\``,
+    `- **Type:** ${data.manufacturer} ${data.model}${data.icaoTypeCode ? ` (\`${data.icaoTypeCode}\`)` : ""}`,
+    `- **Variant:** ${data.variant ?? "—"}`,
+    `- **Registration:** ${data.registration ?? "—"}`,
+    `- **ICAO24 Hex:** ${data.icao24Hex ?? "—"}`,
+    `- **Serial / MSN:** ${data.serialNumber ?? "—"}`,
+    `- **Current Registry Status:** ${statusLabel(data.registryStatus)}`,
+    `- **Current Estimated Status:** ${estimatedStatusLabel(data.estimatedStatus)}${data.statusConfidence ? ` (${confidenceLabel(data.statusConfidence)})` : ""}${data.statusSource ? ` via ${statusSourceLabel(data.statusSource)}` : ""}`,
+    "",
+    "### Proposed Correction",
+    "- **Suggested status:** `active | stored | retired | museum | scrapped`",
+    "- **Effective date (YYYY-MM-DD):** ",
+    "- **Public source URL (Wikipedia, news, FAA, museum — no scraped paywalled DBs):** ",
+    "- **Notes:** ",
+  ].join("\n");
+
+  const params = new URLSearchParams({ title, body });
+  return `https://github.com/kansha04/Still-Flying/issues/new?${params.toString()}`;
+}
+
+export interface TypeContextNote {
+  badge: string;
+  summary: string;
+  detail: string;
+}
+
+export const TYPE_CONTEXT_NOTES: Record<string, TypeContextNote> = {
+  T144: {
+    badge: "No Civil Registry Records",
+    summary:
+      "Retired Soviet supersonic transport with no FAA or OpenSky registry entries.",
+    detail:
+      "Sixteen Tu-144 airframes were built between 1968 and 1983. Commercial passenger service ended in 1978, with the final Tu-144LL research flights concluding in 1999. Because no hulls hold active civil registrations or Mode-S entries in FAA or OpenSky August 2025 snapshots, 0 airframes appear in the ledger; several survivors are preserved in museums in Russia and Germany.",
+  },
+  B2: {
+    badge: "Outside Open Registries",
+    summary:
+      "Active USAF stealth bomber fleet omitted from public civil and OpenSky registries.",
+    detail:
+      "Twenty-one B-2A Spirit aircraft were built for the United States Air Force. As a classified strategic bomber operating outside civil aviation registries and omitted from public OpenSky aircraft metadata snapshots, 0 airframes appear in FAA or OpenSky August 2025 records.",
+  },
+  B52: {
+    badge: "Typecode-Only Military Telemetry",
+    summary:
+      "Matched via OpenSky ICAO typecode (B52); operator, MSN, and build dates are omitted in raw military metadata.",
+    detail:
+      "OpenSky records these 59 USAF B-52 airframes by Mode-S hex code and military tail number (e.g., 60-xxxx) under typecode B52, while leaving manufacturer, model, operator, and build-year fields blank. Because no operator records are attached, regional map pins and custodian counts are unavailable.",
+  },
+  B1: {
+    badge: "Typecode-Only Military Telemetry",
+    summary:
+      "Matched via OpenSky ICAO typecode (B1); operator, MSN, and build dates are omitted in raw military metadata.",
+    detail:
+      "OpenSky lists 7 USAF B-1B airframes by Mode-S hex code and military tail number (e.g., 85-xxxx / 86-xxxx) under typecode B1, with blank manufacturer, model, operator, and build-year fields. Because no operator records are attached, regional map pins and custodian counts are unavailable.",
+  },
+};
+
+export function getTypeContextNote(
+  icaoTypeCode: string | null | undefined
+): TypeContextNote | null {
+  if (!icaoTypeCode) return null;
+  for (const code of expandIcaoCodes(icaoTypeCode)) {
+    if (TYPE_CONTEXT_NOTES[code]) {
+      return TYPE_CONTEXT_NOTES[code];
+    }
+  }
+  return null;
+}

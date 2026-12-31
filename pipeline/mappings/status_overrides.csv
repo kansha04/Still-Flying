@@ -4,3 +4,57 @@ type_code,CONC,retired,high,"All Concordes retired from commercial service in Oc
 type_code,VULC,retired,high,"Last flying Avro Vulcan (XH558) ceased flying in October 2015; remaining airframes are ground/museum displays.",https://en.wikipedia.org/wiki/Avro_Vulcan,2015-10-28
 type_code,COMT,retired,high,"De Havilland Comet retired from active service; survivors are preserved/static.",https://en.wikipedia.org/wiki/De_Havilland_Comet,1997-03-14
 type_code,LTNG,retired,high,"English Electric Lightning retired from RAF service in 1988; check curated notes before assuming airworthy.",https://en.wikipedia.org/wiki/English_Electric_Lightning,1988-06-30
+registration,N147ZA,scrapped,high,"Ex-RAF Vickers VC10 K.3 (ZA147, c/n 882); last VC10 flight 2013-09-25 to Bruntingthorpe, scrapped ~November 2021 despite active FAA placeholder registration.",https://en.wikipedia.org/wiki/Vickers_VC10,2021-11-01
+registration,N148ZA,scrapped,high,"Ex-RAF Vickers VC10 K.3 (ZA148, c/n 883); scrapped at Newquay in October 2023 with forward fuselage preserved at South Wales Aviation Museum.",https://en.wikipedia.org/wiki/Vickers_VC10,2023-10-01
+registration,N150ZA,museum,high,"Ex-RAF Vickers VC10 K.3 (ZA150, c/n 885, final VC10 built); flown to Dunsfold Aerodrome 2013-09-24 for Brooklands Museum preservation.",https://en.wikipedia.org/wiki/Vickers_VC10,2013-09-24
+registration,N241ZD,scrapped,high,"Ex-RAF Vickers VC10 K.4 (ZD241, c/n 863); scrapped at Bruntingthorpe in April 2022 despite FAA registration valid to 2029.",https://en.wikipedia.org/wiki/Vickers_VC10,2022-04-01
+registration,N31019,scrapped,high,"Lockheed L-1011-1 (MSN 193B-1066, former Airline History Museum); scrapped at Kansas City MKC in May 2026.",https://en.wikipedia.org/wiki/Lockheed_L-1011_TriStar,2026-05-01
+registration,N10112,museum,high,"Lockheed L-1011-1 (MSN 193L-1064, ex-Flying Hospital); static educational exhibit at Kansas City MCI (KC Aviation STEM Inc).",https://en.wikipedia.org/wiki/Lockheed_L-1011_TriStar,2017-07-01
+registration,N91011,stored,high,"Lockheed L-1011-500 (MSN 1241); long-term stored at Victorville (VCV) as spare-parts source.",https://www.tristar500.net,2014-01-01
+registration,N430FE,scrapped,high,"FedEx Airbus A310-203F (MSN 394); FedEx retired its entire A310 fleet on 2020-01-04.",https://en.wikipedia.org/wiki/Airbus_A310,2020-01-04
+registration,N431FE,scrapped,high,"FedEx Airbus A310-203F (MSN 316); retired by FedEx, stored and scrapped at Victorville (VCV).",https://en.wikipedia.org/wiki/Airbus_A310,2020-01-04
+registration,N453FE,scrapped,high,"FedEx Airbus A310-222F (MSN 267); retired by FedEx, stored and scrapped at Victorville (VCV).",https://en.wikipedia.org/wiki/Airbus_A310,2020-01-04
+registration,N454FE,retired,high,"FedEx Airbus A310-222F (MSN 278); FedEx ended all Airbus A310 revenue operations on 2020-01-04.",https://en.wikipedia.org/wiki/Airbus_A310,2020-01-04
+registration,N303TW,stored,high,"Boeing 747-257B (MSN 20116); long-term stored at Pinal Airpark (MZJ), Arizona.",https://www.airhistory.net,2023-05-26
+registration,N617US,stored,high,"Boeing 747-251F (MSN 21121); long-term stored at Pinal Airpark (MZJ), Arizona.",https://www.airhistory.net,2023-06-16
+registration,N618US,stored,high,"Boeing 747-251F (MSN 21122); long-term stored at Pinal Airpark (MZJ), Arizona.",https://www.airhistory.net,2023-06-16
+registration,N747SF,stored,medium,"Boeing 747-283B(SF) (MSN 21575); stored at Chateauroux (CHR), France.",https://www.jetphotos.com,2026-07-16
+registration,N707JT,museum,high,"Boeing 707-138B (MSN 18740); dismantled in Georgia and shipped to Australia (arrived May 2026) for static display at HARS Aviation Museum.",https://en.wikipedia.org/wiki/Boeing_707,2026-05-01
+registration,N422AU,museum,high,"Aero Spacelines 377MG Mini Guppy (MSN 15937); retired 1995 and on static display at Tillamook Air Museum, OR.",https://en.wikipedia.org/wiki/Aero_Spacelines_Mini_Guppy,1995-01-01
+registration,N908JE,stored,high,"Boeing 727-100 (MSN 20115); long-term stored at Brunswick Golden Isles Airport (BQK), Georgia.",https://en.wikipedia.org/wiki/Boeing_727,2017-01-01
+registration,N104HR,stored,high,"Boeing 727-200 (MSN 21525); FAA status_code=N, registration expired 2022-07-31, parked at Kelly Field (SKF).",https://registry.faa.gov,2022-07-31
+registration,N727YK,retired,high,"Boeing 727-200 (MSN 21442); FAA status_code=N, registration expired 2022-05-31.",https://registry.faa.gov,2022-05-31
+registration,N909PG,retired,high,"Boeing 727-200F (MSN 21852); FAA status_code=N, registration expired 2023-03-31.",https://registry.faa.gov,2023-03-31
+registration,N621AZ,stored,high,"Boeing 727-200 (MSN 22968); FAA status_code=18 (Sale Reported - Canceled), last action 2018-11-26.",https://registry.faa.gov,2018-11-26
+registration,N367FE,retired,high,"FedEx MD-10-10F (MSN 46605); FedEx retired MD-10-10F fleet in mid-2021 and final MD-10-30F on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N369FE,retired,high,"FedEx MD-10-10F (MSN 46607); FedEx retired MD-10-10F fleet in mid-2021 and sent airframes to Victorville (VCV).",https://www.aopa.org,2022-12-31
+registration,N303FE,retired,high,"FedEx MD-10-30F (MSN 46802); FedEx retired its final MD-10 on 2022-12-31 (ferried to VCV).",https://www.aopa.org,2022-12-31
+registration,N304FE,retired,high,"FedEx MD-10-30F (MSN 46992); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N306FE,retired,high,"FedEx MD-10-30F (MSN 48287); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N307FE,retired,high,"FedEx MD-10-30F (MSN 48291); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N308FE,retired,high,"FedEx MD-10-30F (MSN 48297); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N315FE,retired,high,"FedEx MD-10-30F (MSN 48313); FedEx retired its final MD-10 on 2022-12-31 (parked at VCV).",https://www.aopa.org,2022-12-31
+registration,N316FE,retired,high,"FedEx MD-10-30F (MSN 48314); FedEx retired its final MD-10 on 2022-12-31 (parked at VCV).",https://www.aopa.org,2022-12-31
+registration,N318FE,retired,high,"FedEx MD-10-30F (MSN 46837); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N319FE,retired,high,"FedEx MD-10-30F (MSN 47820); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N320FE,retired,high,"FedEx MD-10-30F (MSN 47835); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N321FE,retired,high,"FedEx MD-10-30F (MSN 47836); FedEx retired its final MD-10 on 2022-12-31.",https://www.aopa.org,2022-12-31
+registration,N8201,stored,high,"Ex-USAF KC-10A (MSN 48201) acquired by Omega Air from AMARG in non-flyable storage condition; registered as DC-10-30F Oct 2026.",https://aerospaceglobalnews.com,2026-10-09
+registration,N8205,stored,high,"Ex-USAF KC-10A (MSN 48205, 79-1713) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-29
+registration,N8209,stored,high,"Ex-USAF KC-10A (MSN 48209) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-29
+registration,N8222,stored,high,"Ex-USAF KC-10A (MSN 48222) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-29
+registration,N82247,stored,high,"Ex-USAF KC-10A (MSN 48247, 86-0034) ferried from AMARG to San Antonio TX 2026-10-20 for heavy maintenance/reactivation.",https://aerospaceglobalnews.com,2026-10-20
+registration,N8249,stored,high,"Ex-USAF KC-10A (MSN 48249) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-10-01
+registration,N8306,stored,high,"Ex-USAF KC-10A (MSN 48306) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-30
+registration,N8308,stored,high,"Ex-USAF KC-10A (MSN 48308) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-10-01
+registration,N8310,stored,high,"Ex-USAF KC-10A (MSN 48310, 87-0124) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-29
+registration,N9218,stored,high,"Ex-USAF KC-10A (MSN 48218) acquired by Omega Air from AMARG in non-flyable storage condition.",https://aerospaceglobalnews.com,2026-09-30
+registration,N110PK,stored,high,"Ex-China Southern Airbus A380-841 (MSN 54); parked at Mojave (MHV) under Jet Midwest Inc for storage/parts inventory.",https://www.airdatanews.com,2022-12-13
+registration,N115PK,stored,high,"Ex-China Southern Airbus A380-841 (MSN 88); parked at Mojave (MHV) under Jet Midwest Inc for storage/parts inventory.",https://www.airdatanews.com,2023-01-25
+registration,N291JM,stored,high,"Ex-China Southern Airbus A380-841 (MSN 31); parked at Mojave (MHV) under Jet Midwest Inc for storage/parts inventory.",https://www.airdatanews.com,2022-03-04
+registration,N296JM,stored,high,"Ex-China Southern Airbus A380-841 (MSN 36); parked at Mojave (MHV) under Jet Midwest Inc for storage/parts inventory.",https://www.airdatanews.com,2022-03-04
+registration,N365JS,stored,medium,"Airbus A340-313 (MSN 242); stored/part-out at Ciudad Real (CQM), Spain.",https://www.airliners.net,2020-08-13
+registration,N129PC,retired,high,"Douglas DC-3 (MSN 9795); FAA status_code=9 (revoked), last action 1977-01-14, deregistered 1990-11-07.",https://registry.faa.gov,1990-11-07
+registration,N502V,retired,high,"Douglas DC-3 (MSN 11815); FAA status_code=9 (revoked), last action 1977-01-14.",https://registry.faa.gov,1977-01-14
+registration,N77U,retired,high,"Douglas DC-3 (MSN 4219); FAA status_code=9 (revoked), last action 1977-01-14, deregistered 2018-03-20.",https://registry.faa.gov,2018-03-20
+registration,N99FS,retired,high,"Douglas DC-3 (MSN 12425); FAA DEREG 2013-08-23 (status_code=18) supersedes 1989-03-31 MASTER entry.",https://registry.faa.gov,2013-08-23

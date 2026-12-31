@@ -9,7 +9,7 @@ export function AppFooter() {
           <span className="text-outline">·</span>
           <span>SOURCES: FAA RELEASABLE REGISTRY &amp; OPENSKY AUG 2025</span>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-6">
           <Link
             href="/about"
             className="hover:text-on-surface transition-colors duration-120"
@@ -22,6 +22,14 @@ export function AppFooter() {
           >
             52 Curated Types
           </Link>
+          <a
+            href="https://github.com/kansha04/Still-Flying"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-on-surface transition-colors duration-120"
+          >
+            GitHub
+          </a>
         </div>
       </div>
     </footer>

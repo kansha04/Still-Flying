@@ -13,7 +13,11 @@ ALTER TABLE airframes
     ADD COLUMN IF NOT EXISTS status_source TEXT,
     ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ,
-    ADD COLUMN IF NOT EXISTS status_notes TEXT;
+    ADD COLUMN IF NOT EXISTS status_notes TEXT,
+    ADD COLUMN IF NOT EXISTS faa_status_code TEXT,
+    ADD COLUMN IF NOT EXISTS faa_air_worth_date TEXT,
+    ADD COLUMN IF NOT EXISTS faa_expiration_date TEXT,
+    ADD COLUMN IF NOT EXISTS opensky_checked_at TIMESTAMPTZ;
 
 -- 3. Curated override table for sourced retirements / museum survivors
 CREATE TABLE IF NOT EXISTS status_overrides (
@@ -29,3 +33,4 @@ CREATE TABLE IF NOT EXISTS status_overrides (
 );
 
 CREATE INDEX IF NOT EXISTS idx_airframes_estimated_status ON airframes(estimated_status);
+CREATE INDEX IF NOT EXISTS idx_airframes_opensky_checked_at ON airframes(opensky_checked_at);

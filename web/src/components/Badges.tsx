@@ -46,9 +46,11 @@ export function StatusBadge({ status }: { status: RegistryStatus }) {
 export function EstimatedStatusBadge({
   status,
   confidence,
+  showConfidence = true,
 }: {
   status: string | null | undefined;
   confidence?: string | null | undefined;
+  showConfidence?: boolean;
 }) {
   const key = (status ?? "").trim().toLowerCase();
   const label = estimatedStatusLabel(key || null);
@@ -85,7 +87,7 @@ export function EstimatedStatusBadge({
     >
       <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
       <span>{label}</span>
-      {key && confText && (
+      {showConfidence && key && confText && (
         <span className="opacity-75" aria-label={`${confText} confidence`}>
           · {confText}
         </span>

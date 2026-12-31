@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Database, Globe, Radio } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Clock,
+  Database,
+  ExternalLink,
+  Flag,
+  Globe,
+  Radio,
+} from "lucide-react";
 import {
   EstimatedStatusBadge,
   OperatorName,
@@ -8,16 +18,71 @@ import {
   StatusBadge,
 } from "@/components/Badges";
 import {
+  buildStaleStatusIssueUrl,
   confidenceLabel,
   estimatedStatusLabel,
   formatBuiltDate,
   formatEventDate,
+  getRegistryDiscrepancy,
+  safeExternalUrl,
   SOURCE_LABELS,
+  statusLabel,
   statusSourceLabel,
 } from "@/lib/format";
 import { getAirframeDetail } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+function airframeHeadline(data: {
+  id: number;
+  registration: string | null;
+  serialNumber: string | null;
+}): string {
+  return (
+    data.registration ??
+    (data.serialNumber ? `MSN ${data.serialNumber}` : `Airframe #${data.id}`)
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const airframeId = Number(id);
+  if (!Number.isInteger(airframeId) || airframeId <= 0) {
+    return { title: "Airframe Not Found" };
+  }
+
+  const data = await getAirframeDetail(airframeId);
+  if (!data) {
+    return { title: "Airframe Not Found" };
+  }
+
+  const headline = airframeHeadline(data);
+  const title = `${headline} — ${data.manufacturer} ${data.model}`;
+
+  const identifiers: string[] = [];
+  if (data.variant) identifiers.push(data.variant);
+  if (data.serialNumber) identifiers.push(`MSN ${data.serialNumber}`);
+  if (data.icao24Hex) identifiers.push(`ICAO24 ${data.icao24Hex.toUpperCase()}`);
+  const identBlock = identifiers.length > 0 ? ` (${identifiers.join(" · ")})` : "";
+  const estimatedBlock = data.estimatedStatus
+    ? ` · Estimated: ${estimatedStatusLabel(data.estimatedStatus)}${data.statusConfidence ? ` (${confidenceLabel(data.statusConfidence)})` : ""}`
+    : "";
+  const description = `${headline} — ${data.manufacturer} ${data.model}${identBlock}. Registry: ${statusLabel(data.registryStatus)}${estimatedBlock}.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "article",
+    },
+  };
+}
 
 export default async function AirframeDetailPage({
   params,
@@ -31,9 +96,10 @@ export default async function AirframeDetailPage({
   const data = await getAirframeDetail(airframeId);
   if (!data) notFound();
 
-  const headline =
-    data.registration ??
-    (data.serialNumber ? `MSN ${data.serialNumber}` : `Airframe #${data.id}`);
+  const headline = airframeHeadline(data);
+  const discrepancy = getRegistryDiscrepancy(data);
+  const overrideSource = safeExternalUrl(data.statusOverride?.sourceUrl);
+  const reportIssueUrl = buildStaleStatusIssueUrl(data);
 
   const latestEvent = data.events[0] ?? null;
   const activeSources = [
@@ -81,6 +147,12 @@ export default async function AirframeDetailPage({
             <span className="px-2.5 py-1 rounded-[2px] border border-outline-variant bg-surface-lowest">
               <StatusBadge status={data.registryStatus} />
             </span>
+            {data.estimatedStatus && (
+              <EstimatedStatusBadge
+                status={data.estimatedStatus}
+                confidence={data.statusConfidence}
+              />
+            )}
             <RoleBadge role={data.role} />
           </div>
 
@@ -179,6 +251,70 @@ export default async function AirframeDetailPage({
         </aside>
       </section>
 
+      {/* Registry Lag Discrepancy Callout */}
+      {discrepancy && (
+        <section
+          role="note"
+          aria-label="Registry lag notice"
+          className={`p-5 rounded border flex items-start gap-4 ${
+            discrepancy.severity === "critical"
+              ? "border-secondary/60 bg-secondary/5"
+              : "border-status-stored/60 bg-status-stored/5"
+          }`}
+        >
+          <AlertTriangle
+            className={`w-5 h-5 shrink-0 mt-0.5 ${
+              discrepancy.severity === "critical"
+                ? "text-secondary"
+                : "text-status-stored"
+            }`}
+            aria-hidden="true"
+          />
+          <div className="flex flex-col gap-2 min-w-0">
+            <h2
+              className={`font-mono text-[12px] font-semibold uppercase tracking-[0.6px] ${
+                discrepancy.severity === "critical"
+                  ? "text-secondary"
+                  : "text-status-stored"
+              }`}
+            >
+              {discrepancy.headline}
+            </h2>
+            <p className="text-[14px] leading-[21px] text-on-surface">
+              {discrepancy.explanation}
+            </p>
+            {data.statusNotes && (
+              <p className="text-[13px] leading-[20px] text-on-surface-variant">
+                {data.statusNotes}
+              </p>
+            )}
+            {(overrideSource || data.statusOverride?.effectiveDate) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[12px] font-mono text-on-surface-variant">
+                {data.statusOverride?.effectiveDate && (
+                  <span className="tabular-nums">
+                    Effective {data.statusOverride.effectiveDate}
+                  </span>
+                )}
+                {overrideSource && (
+                  <a
+                    href={overrideSource.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-on-surface underline decoration-outline-variant underline-offset-4 hover:decoration-primary transition-colors duration-120"
+                  >
+                    <span>Source: {overrideSource.hostname}</span>
+                    <ExternalLink
+                      className="w-3 h-3 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Telemetry & Confidence Strip */}
       <section
         aria-label="Registry telemetry"
@@ -267,6 +403,39 @@ export default async function AirframeDetailPage({
                     </dd>
                   </div>
                 )}
+                {data.statusOverride?.effectiveDate && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                      Effective
+                    </dt>
+                    <dd className="font-mono text-[12px] tabular-nums text-on-surface text-right">
+                      {data.statusOverride.effectiveDate}
+                    </dd>
+                  </div>
+                )}
+                {overrideSource && (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
+                      Source Citation
+                    </dt>
+                    <dd className="font-mono text-[12px] text-right min-w-0">
+                      <a
+                        href={overrideSource.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-on-surface underline decoration-outline-variant underline-offset-4 hover:decoration-primary transition-colors duration-120"
+                      >
+                        <span className="truncate max-w-[160px]">
+                          {overrideSource.hostname}
+                        </span>
+                        <ExternalLink
+                          className="w-3 h-3 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </dd>
+                  </div>
+                )}
                 {data.lastSeenAt && (
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-[11px] font-semibold uppercase tracking-[0.6px]">
@@ -293,9 +462,20 @@ export default async function AirframeDetailPage({
                   {data.statusNotes}
                 </p>
               )}
-              <p className="text-[11px] text-on-surface-variant/80">
-                Separate from static built-as variant role.
-              </p>
+              <div className="pt-2 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] text-on-surface-variant/80">
+                  Separate from static built-as variant role.
+                </p>
+                <a
+                  href={reportIssueUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-on-surface-variant hover:text-on-surface transition-colors duration-120 shrink-0"
+                >
+                  <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>Report stale status</span>
+                </a>
+              </div>
             </div>
           </article>
         ) : (
@@ -324,6 +504,17 @@ export default async function AirframeDetailPage({
                 to populate live status and curated overrides (tracked
                 separately from static built-as role).
               </p>
+              <div className="pt-2 border-t border-outline-variant/60 flex items-center justify-end">
+                <a
+                  href={reportIssueUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-on-surface-variant hover:text-on-surface transition-colors duration-120"
+                >
+                  <Flag className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>Report stale status</span>
+                </a>
+              </div>
             </div>
           </article>
         )}

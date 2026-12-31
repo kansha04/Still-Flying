@@ -1,13 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ChevronLeft, ChevronRight, Globe, MapPin } from "lucide-react";
+import {
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  Info,
+  MapPin,
+} from "lucide-react";
 import {
   EstimatedStatusBadge,
   OperatorName,
   RoleBadge,
   StatusBadge,
 } from "@/components/Badges";
-import { formatBuiltDate, ROLE_LABELS } from "@/lib/format";
+import {
+  ESTIMATED_STATUS_OPTIONS,
+  formatBuiltDate,
+  getEstimatedTotal,
+  getTypeContextNote,
+  ROLE_LABELS,
+  type EstimatedStatus,
+} from "@/lib/format";
 import {
   getAllTypesWithStats,
   getTypeAirframes,
@@ -15,6 +30,59 @@ import {
 } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const typeId = Number(id);
+  if (!Number.isInteger(typeId) || typeId <= 0) {
+    return { title: "Aircraft Type Not Found" };
+  }
+
+  const detail = await getTypeDetail(typeId);
+  if (!detail) {
+    return { title: "Aircraft Type Not Found" };
+  }
+
+  const { type } = detail;
+  const title = `${type.manufacturer} ${type.model}${
+    type.icaoTypeCode ? ` (${type.icaoTypeCode})` : ""
+  }`;
+  const estTotal = getEstimatedTotal(type);
+  const contextNote = getTypeContextNote(type.icaoTypeCode);
+
+  let description: string;
+  if (type.totalAirframes === 0) {
+    description = contextNote
+      ? `${type.manufacturer} ${type.model}: ${contextNote.summary}`
+      : `${type.manufacturer} ${type.model} provenance profile — no individual airframes matched in FAA or OpenSky August 2025 civil registry snapshots.`;
+  } else {
+    const countryPhrase =
+      detail.distinctCountryCount > 0
+        ? ` across ${detail.distinctCountryCount} ${
+            detail.distinctCountryCount === 1 ? "country" : "countries"
+          }`
+        : "";
+    if (estTotal > 0) {
+      description = `${type.estActiveCount.toLocaleString()} estimated active out of ${type.totalAirframes.toLocaleString()} indexed ${type.manufacturer} ${type.model} airframes${countryPhrase} (${type.faaActiveCount.toLocaleString()} FAA Active, ${type.openskyCount.toLocaleString()} OpenSky).`;
+    } else {
+      description = `${type.totalAirframes.toLocaleString()} indexed ${type.manufacturer} ${type.model} airframes${countryPhrase} (${type.faaActiveCount.toLocaleString()} FAA Active, ${type.openskyCount.toLocaleString()} OpenSky).`;
+    }
+  }
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+    },
+  };
+}
 
 export default async function TypeDetailPage({
   params,
@@ -24,6 +92,7 @@ export default async function TypeDetailPage({
   searchParams: Promise<{
     q?: string;
     status?: string;
+    est?: string;
     role?: string;
     page?: string;
   }>;
@@ -35,12 +104,13 @@ export default async function TypeDetailPage({
 
   const q = sp.q ?? "";
   const status = sp.status ?? "all";
+  const est = (sp.est ?? "all").trim().toLowerCase() || "all";
   const role = sp.role ?? "all";
   const page = Math.max(Number(sp.page ?? "1") || 1, 1);
 
   const [detail, ledger, allTypes] = await Promise.all([
     getTypeDetail(typeId),
-    getTypeAirframes(typeId, { q, status, role, page, pageSize: 50 }),
+    getTypeAirframes(typeId, { q, status, est, role, page, pageSize: 50 }),
     getAllTypesWithStats(),
   ]);
 
@@ -49,7 +119,21 @@ export default async function TypeDetailPage({
   const { type } = detail;
   const isRare = type.totalAirframes > 0 && type.totalAirframes <= 60;
   const totalPages = Math.max(1, Math.ceil(ledger.total / ledger.pageSize));
-  const hasEstimatedStatus = ledger.rows.some((r) => Boolean(r.estimatedStatus));
+  const estTotal = getEstimatedTotal(type);
+  const contextNote = getTypeContextNote(type.icaoTypeCode);
+  const storedMuseumCount = type.estStoredCount + type.estMuseumCount;
+  const retiredScrappedCount = type.estRetiredCount + type.estScrappedCount;
+  const hasEstimatedStatus =
+    estTotal > 0 || ledger.rows.some((r) => Boolean(r.estimatedStatus));
+
+  const estCountsByStatus: Record<EstimatedStatus, number> = {
+    active: type.estActiveCount,
+    stored: type.estStoredCount,
+    museum: type.estMuseumCount,
+    retired: type.estRetiredCount,
+    scrapped: type.estScrappedCount,
+    unknown: type.estUnknownCount,
+  };
 
   // Featured switcher pills (keep current type first if not in featured set)
   const switcherCodes = ["DC10", "B722", "CONI", "CONC", "VC10", "A310"];
@@ -65,6 +149,7 @@ export default async function TypeDetailPage({
     const merged = {
       q,
       status,
+      est,
       role,
       page: String(page),
       ...overrides,
@@ -72,6 +157,8 @@ export default async function TypeDetailPage({
     if (merged.q) next.set("q", String(merged.q));
     if (merged.status && merged.status !== "all")
       next.set("status", String(merged.status));
+    if (merged.est && merged.est !== "all")
+      next.set("est", String(merged.est));
     if (merged.role && merged.role !== "all")
       next.set("role", String(merged.role));
     if (merged.page && Number(merged.page) > 1)
@@ -126,13 +213,15 @@ export default async function TypeDetailPage({
           })}
         </div>
 
-        <Link
-          href={`/explorer?type=${type.id}`}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded border border-outline-variant bg-surface-lowest text-on-surface text-[14px] font-medium hover:border-primary transition-colors duration-120 self-start md:self-auto shrink-0"
-        >
-          <Globe className="w-4 h-4" aria-hidden="true" />
-          <span>Open global map</span>
-        </Link>
+        {type.totalAirframes > 0 && (
+          <Link
+            href={`/explorer?type=${type.id}`}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded border border-outline-variant bg-surface-lowest text-on-surface text-[14px] font-medium hover:border-primary transition-colors duration-120 self-start md:self-auto shrink-0"
+          >
+            <Globe className="w-4 h-4" aria-hidden="true" />
+            <span>Open global map</span>
+          </Link>
+        )}
       </div>
 
       {/* Hero Aircraft Identity & Verdict */}
@@ -185,9 +274,34 @@ export default async function TypeDetailPage({
 
           <p className="text-[16px] leading-[24px] text-on-surface-variant max-w-prose">
             {type.totalAirframes === 0
-              ? `No individual airframes for the ${type.manufacturer} ${type.model} matched string rules in the FAA or OpenSky August 2025 snapshots (military/Soviet types may appear with blank model strings or remain outside civil registries).`
+              ? contextNote?.summary ??
+                `No individual airframes for the ${type.manufacturer} ${type.model} matched string rules in the FAA or OpenSky August 2025 snapshots (military/Soviet types may appear with blank model strings or remain outside civil registries).`
+              : estTotal > 0
+              ? `${
+                  type.estActiveCount === 0 &&
+                  (type.faaActiveCount > 0 || type.openskyCount > 0)
+                    ? `Estimated 0 active airframes remaining despite open civil registry entries (${type.estStoredCount.toLocaleString()} stored, ${type.estMuseumCount.toLocaleString()} museum, ${retiredScrappedCount.toLocaleString()} retired/scrapped, ${type.estUnknownCount.toLocaleString()} unknown).`
+                    : `Estimated current status across ${type.totalAirframes.toLocaleString()} indexed hulls: ${type.estActiveCount.toLocaleString()} active, ${type.estStoredCount.toLocaleString()} stored, ${type.estMuseumCount.toLocaleString()} museum, ${retiredScrappedCount.toLocaleString()} retired/scrapped, and ${type.estUnknownCount.toLocaleString()} unknown.`
+                } Raw registry records list ${type.faaActiveCount.toLocaleString()} on the US FAA active register, ${type.openskyCount.toLocaleString()} in OpenSky (Aug 2025), and ${type.deregCount.toLocaleString()} historical US deregistrations — registry records lag real-world retirements.`
               : `${type.totalAirframes.toLocaleString()} deduplicated airframes indexed across FAA and OpenSky records: ${type.faaActiveCount.toLocaleString()} active on the US FAA register, ${type.openskyCount.toLocaleString()} listed in OpenSky (Aug 2025), and ${type.deregCount.toLocaleString()} historical US deregistrations. Registry records lag real-world retirements.`}
           </p>
+
+          {contextNote && type.totalAirframes > 0 && (
+            <div className="p-4 rounded border border-outline-variant bg-surface-low flex flex-col gap-1.5 max-w-prose">
+              <div className="flex items-center gap-2">
+                <Info
+                  className="w-4 h-4 text-secondary shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.8px] text-on-surface">
+                  Registry Coverage Notice · {contextNote.badge}
+                </span>
+              </div>
+              <p className="text-[13px] leading-[20px] text-on-surface-variant">
+                {contextNote.detail}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Built-as Role Distribution Spec Plate */}
@@ -202,7 +316,9 @@ export default async function TypeDetailPage({
           </div>
           {detail.roles.length === 0 ? (
             <div className="px-4 py-4 text-[13px] text-on-surface-variant">
-              No mapped airframes yet.
+              {type.totalAirframes === 0
+                ? "Not represented in civil registries."
+                : "No mapped airframes yet."}
             </div>
           ) : (
             <dl className="divide-y divide-outline-variant">
@@ -243,22 +359,50 @@ export default async function TypeDetailPage({
             </h2>
             <span
               className={`w-2 h-2 rounded-full ${
-                type.faaActiveCount > 0 || type.openskyCount > 0
+                estTotal > 0
+                  ? type.estActiveCount > 0
+                    ? "bg-status-airworthy"
+                    : storedMuseumCount > 0
+                    ? "bg-status-stored"
+                    : "bg-status-static"
+                  : type.faaActiveCount > 0 || type.openskyCount > 0
                   ? "bg-status-airworthy"
                   : "bg-status-static"
               }`}
               aria-hidden="true"
             />
           </header>
-          <div className="flex flex-col gap-1">
-            <p className="font-display text-[36px] font-medium leading-[1.1] tabular-nums text-on-surface">
-              {type.totalAirframes.toLocaleString()}
-            </p>
-            <p className="text-[14px] text-on-surface-variant">
-              {type.faaActiveCount.toLocaleString()} FAA Active ·{" "}
-              {type.openskyCount.toLocaleString()} OpenSky ·{" "}
-              {type.deregCount.toLocaleString()} Deregistered
-            </p>
+          <div className="flex flex-col gap-1.5">
+            {estTotal > 0 ? (
+              <>
+                <p className="font-display text-[32px] xl:text-[36px] font-medium leading-[1.1] tabular-nums text-on-surface">
+                  {type.estActiveCount.toLocaleString()} Est. Active
+                </p>
+                <p className="text-[13px] text-on-surface-variant tabular-nums">
+                  {type.estStoredCount.toLocaleString()} stored ·{" "}
+                  {type.estMuseumCount.toLocaleString()} museum ·{" "}
+                  {retiredScrappedCount.toLocaleString()} retired/scrapped ·{" "}
+                  {type.estUnknownCount.toLocaleString()} unknown
+                </p>
+                <p className="font-mono text-[11px] text-on-surface-variant tabular-nums pt-1.5 border-t border-outline-variant mt-0.5">
+                  {type.totalAirframes.toLocaleString()} indexed ·{" "}
+                  {type.faaActiveCount.toLocaleString()} FAA Active ·{" "}
+                  {type.openskyCount.toLocaleString()} OpenSky ·{" "}
+                  {type.deregCount.toLocaleString()} Dereg
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-[36px] font-medium leading-[1.1] tabular-nums text-on-surface">
+                  {type.totalAirframes.toLocaleString()}
+                </p>
+                <p className="text-[14px] text-on-surface-variant">
+                  {type.faaActiveCount.toLocaleString()} FAA Active ·{" "}
+                  {type.openskyCount.toLocaleString()} OpenSky ·{" "}
+                  {type.deregCount.toLocaleString()} Deregistered
+                </p>
+              </>
+            )}
           </div>
         </article>
 
@@ -373,214 +517,313 @@ export default async function TypeDetailPage({
         </section>
       )}
 
-      {/* Airframe Ledger Table */}
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h2 className="font-display text-[24px] font-medium text-on-surface">
-              Airframe ledger
-            </h2>
-            <span className="font-mono text-[12px] px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface tabular-nums">
-              {ledger.total.toLocaleString()} MATCHING
+      {/* Airframe Ledger Table or Intentional Empty State */}
+      {type.totalAirframes === 0 ? (
+        <section className="rounded border border-outline-variant bg-surface-lowest p-6 md:p-8 flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.8px] text-secondary">
+              {contextNote?.badge ?? "Outside Civil Registries"}
             </span>
+            <h2 className="font-display text-[24px] font-medium text-on-surface">
+              No civil registry airframes indexed
+            </h2>
+            <p className="text-[15px] leading-[23px] text-on-surface-variant max-w-prose">
+              {contextNote?.detail ??
+                `No individual ${type.manufacturer} ${type.model} airframes appear in the FAA Active, FAA Deregistered, or OpenSky August 2025 public snapshots.`}
+            </p>
           </div>
 
-          {/* Registry Source Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {[
-              { id: "all", label: "All Sources" },
-              { id: "faa_active", label: "FAA Active" },
-              { id: "opensky_only", label: "OpenSky Listed" },
-              { id: "deregistered", label: "Deregistered" },
-            ].map((pill) => {
-              const active = status === pill.id;
-              return (
+          {(type.unitsBuiltText || type.firstFlight) && (
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline-variant max-w-lg">
+              {type.unitsBuiltText && (
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Units Built
+                  </dt>
+                  <dd className="font-mono text-[15px] tabular-nums text-on-surface">
+                    {type.unitsBuiltText}
+                  </dd>
+                </div>
+              )}
+              {type.firstFlight && (
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    First Flight
+                  </dt>
+                  <dd className="font-mono text-[15px] tabular-nums text-on-surface">
+                    {type.firstFlight}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/types"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-container transition-colors duration-120"
+            >
+              Browse Type Registry
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded border border-outline-variant bg-surface-lowest text-on-surface text-[14px] font-medium hover:border-primary transition-colors duration-120"
+            >
+              Read Data Methodology
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <h2 className="font-display text-[24px] font-medium text-on-surface">
+                  Airframe ledger
+                </h2>
+                <span className="font-mono text-[12px] px-2 py-0.5 rounded-[2px] bg-surface-container text-on-surface tabular-nums">
+                  {ledger.total.toLocaleString()} MATCHING
+                </span>
+              </div>
+
+              {/* Registry Source Filter Pills */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant mr-1">
+                  Registry:
+                </span>
+                {[
+                  { id: "all", label: "All Sources" },
+                  { id: "faa_active", label: "FAA Active" },
+                  { id: "opensky_only", label: "OpenSky Listed" },
+                  { id: "deregistered", label: "Deregistered" },
+                ].map((pill) => {
+                  const active = status === pill.id;
+                  return (
+                    <Link
+                      key={pill.id}
+                      href={buildUrl({ status: pill.id, page: 1 })}
+                      className={`px-3 py-1.5 rounded-[2px] border text-[12px] font-semibold uppercase tracking-[0.8px] transition-colors duration-120 ${
+                        active
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary hover:text-on-surface"
+                      }`}
+                    >
+                      {pill.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Estimated Current-Use Filter Pills */}
+            {(estTotal > 0 || est !== "all") && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant mr-1">
+                  Est. Use:
+                </span>
                 <Link
-                  key={pill.id}
-                  href={buildUrl({ status: pill.id, page: 1 })}
-                  className={`px-3 py-1.5 rounded-[2px] border text-[12px] font-semibold uppercase tracking-[0.8px] transition-colors duration-120 ${
-                    active
+                  href={buildUrl({ est: "all", page: 1 })}
+                  className={`px-2.5 py-1 rounded-[2px] border font-mono text-[11px] uppercase tracking-[0.6px] tabular-nums transition-colors duration-120 ${
+                    est === "all"
                       ? "border-primary bg-primary text-on-primary"
                       : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary hover:text-on-surface"
                   }`}
                 >
-                  {pill.label}
+                  All ({type.totalAirframes.toLocaleString()})
                 </Link>
-              );
-            })}
+                {ESTIMATED_STATUS_OPTIONS.map((opt) => {
+                  const count = estCountsByStatus[opt.id];
+                  const active = est === opt.id;
+                  return (
+                    <Link
+                      key={opt.id}
+                      href={buildUrl({ est: opt.id, page: 1 })}
+                      className={`px-2.5 py-1 rounded-[2px] border font-mono text-[11px] uppercase tracking-[0.6px] tabular-nums transition-colors duration-120 ${
+                        active
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary hover:text-on-surface"
+                      }`}
+                    >
+                      {opt.label} ({count.toLocaleString()})
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
 
-        {/* Search + Built-as Role Filter Form */}
-        <form
-          action={`/types/${type.id}`}
-          method="get"
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-        >
-          {status !== "all" && (
-            <input type="hidden" name="status" value={status} />
-          )}
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="Filter by registration, MSN, ICAO24 hex, variant, or operator..."
-            className="flex-1 px-3.5 py-2 rounded border border-outline-variant bg-surface-lowest text-[14px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
-          />
-          <select
-            name="role"
-            defaultValue={role}
-            aria-label="Filter by built-as role"
-            className="px-3 py-2 rounded border border-outline-variant bg-surface-lowest text-[14px] text-on-surface focus:outline-none focus:border-primary"
+          {/* Search + Built-as Role Filter Form */}
+          <form
+            action={`/types/${type.id}`}
+            method="get"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
           >
-            <option value="all">All built-as roles</option>
-            {Object.entries(ROLE_LABELS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="px-5 py-2 rounded bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-container transition-colors duration-120 cursor-pointer"
-          >
-            Apply
-          </button>
-          {(q || status !== "all" || role !== "all") && (
-            <Link
-              href={`/types/${type.id}`}
-              className="px-3 py-2 rounded border border-outline-variant text-[13px] text-on-surface-variant hover:text-on-surface text-center"
+            {status !== "all" && (
+              <input type="hidden" name="status" value={status} />
+            )}
+            {est !== "all" && <input type="hidden" name="est" value={est} />}
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder="Filter by registration, MSN, ICAO24 hex, variant, or operator..."
+              className="flex-1 px-3.5 py-2 rounded border border-outline-variant bg-surface-lowest text-[14px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
+            />
+            <select
+              name="role"
+              defaultValue={role}
+              aria-label="Filter by built-as role"
+              className="px-3 py-2 rounded border border-outline-variant bg-surface-lowest text-[14px] text-on-surface focus:outline-none focus:border-primary"
             >
-              Reset
-            </Link>
-          )}
-        </form>
+              <option value="all">All built-as roles</option>
+              {Object.entries(ROLE_LABELS).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded bg-primary text-on-primary text-[14px] font-medium hover:bg-primary-container transition-colors duration-120 cursor-pointer"
+            >
+              Apply
+            </button>
+            {(q || status !== "all" || est !== "all" || role !== "all") && (
+              <Link
+                href={`/types/${type.id}`}
+                className="px-3 py-2 rounded border border-outline-variant text-[13px] text-on-surface-variant hover:text-on-surface text-center"
+              >
+                Reset
+              </Link>
+            )}
+          </form>
 
-        {/* Interactive Ledger Table */}
-        <div className="rounded border border-outline-variant bg-surface-lowest overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[840px]">
-            <thead>
-              <tr className="border-b border-outline-variant bg-surface-low">
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  Registration
-                </th>
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  MSN / Hex
-                </th>
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  Variant &amp; Built-as Role
-                </th>
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  Built
-                </th>
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  {hasEstimatedStatus ? "Registry / Est. Status" : "Registry Status"}
-                </th>
-                <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
-                  Operator / Custodian
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant">
-              {ledger.rows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-[14px] text-on-surface-variant"
-                  >
-                    No airframes match the current filters.
-                  </td>
+          {/* Interactive Ledger Table */}
+          <div className="rounded border border-outline-variant bg-surface-lowest overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[840px]">
+              <thead>
+                <tr className="border-b border-outline-variant bg-surface-low">
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Registration
+                  </th>
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    MSN / Hex
+                  </th>
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Variant &amp; Built-as Role
+                  </th>
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Built
+                  </th>
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    {hasEstimatedStatus ? "Registry / Est. Status" : "Registry Status"}
+                  </th>
+                  <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.8px] text-on-surface-variant">
+                    Operator / Custodian
+                  </th>
                 </tr>
-              ) : (
-                ledger.rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-surface-low transition-colors duration-120"
-                  >
-                    <td className="px-4 py-3.5 font-mono text-[13px] font-medium tabular-nums">
-                      <Link
-                        href={`/airframes/${row.id}`}
-                        className="text-on-surface hover:text-secondary underline-offset-4 hover:underline"
-                      >
-                        {row.registration ?? "Unregistered"}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[12px] tabular-nums text-on-surface-variant">
-                      <div>{row.serialNumber ? `MSN ${row.serialNumber}` : "—"}</div>
-                      {row.icao24Hex && (
-                        <div className="text-[11px] text-outline">
-                          {row.icao24Hex}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[12px] text-on-surface">
-                          {row.variant ?? "—"}
-                        </span>
-                        <RoleBadge role={row.role} />
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[12px] tabular-nums text-on-surface-variant">
-                      {formatBuiltDate(row.builtDate)}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-col items-start gap-1.5">
-                        <StatusBadge status={row.registryStatus} />
-                        {row.estimatedStatus && (
-                          <EstimatedStatusBadge
-                            status={row.estimatedStatus}
-                            confidence={row.statusConfidence}
-                          />
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-[13px]">
-                      <div>
-                        <OperatorName name={row.operatorName} />
-                      </div>
-                      {row.operatorCountry !== "Unknown" && (
-                        <div className="font-mono text-[11px] text-on-surface-variant">
-                          {row.operatorCountry}
-                        </div>
-                      )}
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {ledger.rows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-[14px] text-on-surface-variant"
+                    >
+                      No airframes match the current filters.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-2">
-            <span className="font-mono text-[12px] tabular-nums text-on-surface-variant">
-              PAGE {ledger.page} OF {totalPages}
-            </span>
-            <div className="flex items-center gap-2">
-              {ledger.page > 1 && (
-                <Link
-                  href={buildUrl({ page: ledger.page - 1 })}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface-lowest text-[13px] text-on-surface hover:border-primary"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </Link>
-              )}
-              {ledger.page < totalPages && (
-                <Link
-                  href={buildUrl({ page: ledger.page + 1 })}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface-lowest text-[13px] text-on-surface hover:border-primary"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-              )}
-            </div>
+                ) : (
+                  ledger.rows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-surface-low transition-colors duration-120"
+                    >
+                      <td className="px-4 py-3.5 font-mono text-[13px] font-medium tabular-nums">
+                        <Link
+                          href={`/airframes/${row.id}`}
+                          className="text-on-surface hover:text-secondary underline-offset-4 hover:underline"
+                        >
+                          {row.registration ?? "Unregistered"}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[12px] tabular-nums text-on-surface-variant">
+                        <div>{row.serialNumber ? `MSN ${row.serialNumber}` : "—"}</div>
+                        {row.icao24Hex && (
+                          <div className="text-[11px] text-outline">
+                            {row.icao24Hex}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[12px] text-on-surface">
+                            {row.variant ?? "—"}
+                          </span>
+                          <RoleBadge role={row.role} />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[12px] tabular-nums text-on-surface-variant">
+                        {formatBuiltDate(row.builtDate)}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-col items-start gap-1.5">
+                          <StatusBadge status={row.registryStatus} />
+                          {row.estimatedStatus && (
+                            <EstimatedStatusBadge
+                              status={row.estimatedStatus}
+                              confidence={row.statusConfidence}
+                            />
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-[13px]">
+                        <div>
+                          <OperatorName name={row.operatorName} />
+                        </div>
+                        {row.operatorCountry !== "Unknown" && (
+                          <div className="font-mono text-[11px] text-on-surface-variant">
+                            {row.operatorCountry}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
-      </section>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2">
+              <span className="font-mono text-[12px] tabular-nums text-on-surface-variant">
+                PAGE {ledger.page} OF {totalPages}
+              </span>
+              <div className="flex items-center gap-2">
+                {ledger.page > 1 && (
+                  <Link
+                    href={buildUrl({ page: ledger.page - 1 })}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface-lowest text-[13px] text-on-surface hover:border-primary"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Previous
+                  </Link>
+                )}
+                {ledger.page < totalPages && (
+                  <Link
+                    href={buildUrl({ page: ledger.page + 1 })}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface-lowest text-[13px] text-on-surface hover:border-primary"
+                  >
+                    Next
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

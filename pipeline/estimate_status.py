@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,6 +33,7 @@ OPENSKY_TOKEN_URL = (
     "https://auth.opensky-network.org/auth/realms/opensky-network"
     "/protocol/openid-connect/token"
 )
+OPENSKY_MAX_WINDOW_SECONDS = 172800 - 60
 
 VALID_MATCH_SCOPES = ("icao24_hex", "registration", "type_variant", "type_code")
 VALID_STATUSES = ("active", "stored", "retired", "museum", "scrapped", "unknown")
@@ -52,6 +54,9 @@ MUSEUM_KEYWORDS = (
     "MEMORIAL",
     "PRESERVATION",
     "HISTORIC",
+    "HISTORICAL",
+    "RESTORATION SOCIETY",
+    "AVIATION STEM",
     "WARBIRD FOUNDATION",
 )
 MUSEUM_KEYWORD_RE = re.compile(
@@ -67,6 +72,13 @@ class StatusEstimate:
     status_source: str
     last_seen_at: datetime | None
     status_notes: str | None
+
+
+@dataclass(frozen=True)
+class OpenSkyLookupResult:
+    status: str  # "hit" | "not_found" | "bad_request" | "auth_error" | "rate_limited" | "network_error"
+    last_seen_at: datetime | None
+    retry_after: float | None = None
 
 
 def normalize_key(value: str | None) -> str:
@@ -298,21 +310,34 @@ def get_opensky_bearer_token(*, timeout: int = 10) -> str | None:
         return None
 
 
-def fetch_opensky_last_seen(
+def _parse_retry_after(raw_value: str | None) -> float | None:
+    if raw_value is None:
+        return None
+    try:
+        parsed = float(str(raw_value).strip())
+    except ValueError:
+        return None
+    if not math.isfinite(parsed) or parsed < 0:
+        return None
+    return parsed
+
+
+def fetch_opensky_last_seen_result(
     icao24_hex: str,
     *,
     token: str | None = None,
-    lookback_days: int = 30,
+    lookback_days: int = 2,
     timeout: int = 10,
-) -> datetime | None:
-    """Query OpenSky /api/flights/aircraft for the latest ADS-B lastSeen timestamp."""
+) -> OpenSkyLookupResult:
+    """Query OpenSky /api/flights/aircraft and return a structured lookup result."""
     norm_hex = normalize_hex(icao24_hex)
     if not norm_hex:
-        return None
+        return OpenSkyLookupResult(status="bad_request", last_seen_at=None)
 
     days = max(1, int(lookback_days))
+    window_seconds = min(days * 86400, OPENSKY_MAX_WINDOW_SECONDS)
     end_ts = int(datetime.now(timezone.utc).timestamp())
-    begin_ts = end_ts - (days * 86400)
+    begin_ts = end_ts - window_seconds
 
     query = urllib.parse.urlencode(
         {"icao24": norm_hex, "begin": begin_ts, "end": end_ts}
@@ -328,15 +353,90 @@ def fetch_opensky_last_seen(
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
-        return parse_opensky_last_seen(payload)
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, OSError):
-        return None
+        last_seen = parse_opensky_last_seen(payload)
+        if last_seen is not None:
+            return OpenSkyLookupResult(status="hit", last_seen_at=last_seen)
+        return OpenSkyLookupResult(status="not_found", last_seen_at=None)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return OpenSkyLookupResult(status="not_found", last_seen_at=None)
+        if exc.code == 400:
+            return OpenSkyLookupResult(status="bad_request", last_seen_at=None)
+        if exc.code in (401, 403):
+            return OpenSkyLookupResult(status="auth_error", last_seen_at=None)
+        if exc.code == 429:
+            raw_retry = exc.headers.get("Retry-After") if exc.headers else None
+            return OpenSkyLookupResult(
+                status="rate_limited",
+                last_seen_at=None,
+                retry_after=_parse_retry_after(raw_retry),
+            )
+        return OpenSkyLookupResult(status="network_error", last_seen_at=None)
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+        return OpenSkyLookupResult(status="network_error", last_seen_at=None)
+
+
+def fetch_opensky_last_seen(
+    icao24_hex: str,
+    *,
+    token: str | None = None,
+    lookback_days: int = 2,
+    timeout: int = 10,
+) -> datetime | None:
+    """Query OpenSky /api/flights/aircraft for the latest ADS-B lastSeen timestamp."""
+    result = fetch_opensky_last_seen_result(
+        icao24_hex,
+        token=token,
+        lookback_days=lookback_days,
+        timeout=timeout,
+    )
+    return result.last_seen_at
+
+
+def lookup_opensky_with_retry(
+    icao24_hex: str,
+    *,
+    token: str | None = None,
+    lookback_days: int = 2,
+    timeout: int = 10,
+    sleep_fn=time.sleep,
+) -> OpenSkyLookupResult:
+    """Call OpenSky once, retrying once with bounded backoff on HTTP 429."""
+    result = fetch_opensky_last_seen_result(
+        icao24_hex,
+        token=token,
+        lookback_days=lookback_days,
+        timeout=timeout,
+    )
+    if result.status == "rate_limited":
+        backoff = min(result.retry_after or 5.0, 30.0)
+        sleep_fn(backoff)
+        result = fetch_opensky_last_seen_result(
+            icao24_hex,
+            token=token,
+            lookback_days=lookback_days,
+            timeout=timeout,
+        )
+    return result
 
 
 def _ensure_utc(dt: datetime | None) -> datetime | None:
     if dt is None:
         return None
     return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+def _parse_faa_yyyymmdd(value: str | None) -> date | None:
+    """Parse FAA YYYYMMDD date string into a date, or None."""
+    if not value:
+        return None
+    s = value.strip()
+    if len(s) == 8 and s.isdigit():
+        try:
+            return date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+        except ValueError:
+            return None
+    return None
 
 
 def estimate_airframe_status(
@@ -352,10 +452,15 @@ def estimate_airframe_status(
       1. Curated override -> status_source='curated_override'
       2. Recent ADS-B last_seen_at -> 'active', 'high', 'opensky_adsb'
       3. Museum operator keyword -> 'museum', 'medium', 'registry_heuristic'
-      4. has_faa_master -> 'active', 'medium', 'registry_heuristic'
-      5. has_opensky (without faa_master) -> 'unknown', 'low', 'registry_heuristic'
-      6. has_faa_dereg (only) -> 'retired', 'medium', 'registry_heuristic'
-      7. fallback -> 'unknown', 'low', 'registry_heuristic'
+      4. Revoked / sale-canceled FAA status_code ('9', '18') -> 'retired', 'high'
+      5. Superseded FAA MASTER (faa_dereg event newer than faa_master) -> 'retired', 'medium'
+      6. Expired non-citizen cert (status_code='N' + expiration_date < today) -> 'retired', 'medium'
+      7. FAA Dealer Certificate (status_code='M') -> 'stored', 'medium'
+      8. has_faa_master without airworthiness cert date -> 'unknown', 'low'
+      9. has_faa_master -> 'active', 'medium', 'registry_heuristic'
+     10. has_opensky (without faa_master) -> 'unknown', 'low', 'registry_heuristic'
+     11. has_faa_dereg (only) -> 'retired', 'medium', 'registry_heuristic'
+     12. fallback -> 'unknown', 'low', 'registry_heuristic'
     """
     ref_now = _ensure_utc(now) or datetime.now(timezone.utc)
     last_seen_at = _ensure_utc(airframe.get("last_seen_at"))
@@ -396,13 +501,85 @@ def estimate_airframe_status(
     has_opensky = bool(airframe.get("has_opensky"))
     has_faa_dereg = bool(airframe.get("has_faa_dereg"))
 
+    faa_status_code = normalize_key(airframe.get("faa_status_code"))
+    latest_master_at = _ensure_utc(airframe.get("latest_faa_master_at"))
+    latest_dereg_at = _ensure_utc(airframe.get("latest_faa_dereg_at"))
+    exp_date = _parse_faa_yyyymmdd(airframe.get("faa_expiration_date"))
+
     if has_faa_master:
+        if faa_status_code in ("9", "18"):
+            reason = (
+                "revoked" if faa_status_code == "9" else "sale reported - canceled"
+            )
+            return StatusEstimate(
+                estimated_status="retired",
+                status_confidence="high",
+                status_source="registry_heuristic",
+                last_seen_at=last_seen_at,
+                status_notes=f"FAA MASTER status_code={faa_status_code} ({reason}).",
+            )
+
+        if (
+            latest_dereg_at is not None
+            and latest_master_at is not None
+            and latest_dereg_at > latest_master_at
+        ):
+            return StatusEstimate(
+                estimated_status="retired",
+                status_confidence="medium",
+                status_source="registry_heuristic",
+                last_seen_at=last_seen_at,
+                status_notes=(
+                    f"FAA DEREG event ({latest_dereg_at.date().isoformat()}) is newer "
+                    f"than FAA MASTER record ({latest_master_at.date().isoformat()})."
+                ),
+            )
+
+        if faa_status_code == "N" and exp_date is not None and exp_date < ref_now.date():
+            return StatusEstimate(
+                estimated_status="retired",
+                status_confidence="medium",
+                status_source="registry_heuristic",
+                last_seen_at=last_seen_at,
+                status_notes=(
+                    f"FAA registration expired on {exp_date.isoformat()} "
+                    "(status_code=N, non-citizen corp flight-hour report missing)."
+                ),
+            )
+
+        if faa_status_code == "M":
+            return StatusEstimate(
+                estimated_status="stored",
+                status_confidence="medium",
+                status_source="registry_heuristic",
+                last_seen_at=last_seen_at,
+                status_notes="FAA Dealer Certificate (status_code=M; pending delivery).",
+            )
+
+        if "faa_air_worth_date" in airframe:
+            aw_raw = (airframe.get("faa_air_worth_date") or "").strip()
+            if not aw_raw:
+                return StatusEstimate(
+                    estimated_status="unknown",
+                    status_confidence="low",
+                    status_source="registry_heuristic",
+                    last_seen_at=last_seen_at,
+                    status_notes=(
+                        "Listed in FAA MASTER without an airworthiness certificate date; "
+                        "unverified without recent ADS-B sighting."
+                    ),
+                )
+
         return StatusEstimate(
             estimated_status="active",
             status_confidence="medium",
             status_source="registry_heuristic",
             last_seen_at=last_seen_at,
-            status_notes="Listed in FAA MASTER active registry.",
+            status_notes=(
+                "Listed in FAA MASTER active registry with airworthiness date."
+                if "faa_air_worth_date" in airframe
+                else "Listed in FAA MASTER active registry."
+            ),
         )
 
     if has_opensky:
@@ -497,8 +674,84 @@ def upsert_status_overrides(conn, overrides: list[dict]) -> int:
     return len(overrides)
 
 
-def fetch_airframes(conn, *, limit: int | None = None) -> list[dict]:
-    base_sql = """
+def build_airframe_dict(
+    row: tuple,
+    faa_by_n: dict[str, tuple[str | None, str | None, str | None]] | None = None,
+) -> dict:
+    """Map a fetch_airframes DB row and optional live raw_faa_master map into a dict.
+
+    Only includes 'faa_air_worth_date' when FAA metadata was actually observed (either
+    matched from raw_faa_master or persisted on airframes) so unenriched core-only rows
+    are not silently downgraded to unknown/low.
+    """
+    reg_key = re.sub(r"^N", "", normalize_key(row[2])) if row[2] else ""
+    has_faa_master = bool(row[7])
+    live_faa = faa_by_n.get(reg_key) if (faa_by_n and has_faa_master and reg_key) else None
+
+    db_status_code = row[12]
+    db_air_worth_date = row[13]
+    db_expiration_date = row[14]
+    opensky_checked_at = row[15]
+
+    airframe: dict = {
+        "id": row[0],
+        "icao24_hex": row[1],
+        "registration": row[2],
+        "variant": row[3],
+        "last_seen_at": row[4],
+        "icao_type_code": row[5],
+        "operator_name": row[6],
+        "has_faa_master": has_faa_master,
+        "has_faa_dereg": bool(row[8]),
+        "has_opensky": bool(row[9]),
+        "latest_faa_master_at": row[10],
+        "latest_faa_dereg_at": row[11],
+        "opensky_checked_at": opensky_checked_at,
+    }
+
+    if live_faa is not None:
+        faa_status_code, faa_air_worth_date, faa_expiration_date = live_faa
+        airframe["faa_status_code"] = faa_status_code
+        airframe["faa_air_worth_date"] = faa_air_worth_date
+        airframe["faa_expiration_date"] = faa_expiration_date
+        airframe["persist_faa"] = (faa_status_code, faa_air_worth_date, faa_expiration_date)
+    elif db_status_code is not None or db_air_worth_date is not None:
+        airframe["faa_status_code"] = db_status_code
+        airframe["faa_air_worth_date"] = db_air_worth_date
+        airframe["faa_expiration_date"] = db_expiration_date
+        airframe["persist_faa"] = (db_status_code, db_air_worth_date, db_expiration_date)
+    else:
+        airframe["persist_faa"] = None
+
+    return airframe
+
+
+def fetch_airframes(
+    conn,
+    *,
+    limit: int | None = None,
+    opensky_only: bool = False,
+) -> list[dict]:
+    where_clause = ""
+    having_clause = ""
+    order_clause = "ORDER BY a.id"
+    if opensky_only:
+        where_clause = """
+        WHERE a.icao24_hex IS NOT NULL
+          AND a.icao24_hex ~ '^[0-9a-fA-F]{6}$'
+          AND COALESCE(a.status_source, '') <> 'curated_override'
+          AND COALESCE(a.estimated_status, '') NOT IN ('scrapped', 'museum')
+        """
+        having_clause = """
+        HAVING COALESCE(BOOL_OR(se.source = 'faa_master'), FALSE)
+            OR COALESCE(BOOL_OR(se.source = 'opensky'), FALSE)
+        """
+        order_clause = (
+            "ORDER BY a.opensky_checked_at ASC NULLS FIRST, "
+            "a.last_seen_at ASC NULLS FIRST, a.id ASC"
+        )
+
+    base_sql = f"""
         SELECT
             a.id,
             a.icao24_hex,
@@ -509,11 +762,18 @@ def fetch_airframes(conn, *, limit: int | None = None) -> list[dict]:
             o.name AS operator_name,
             COALESCE(BOOL_OR(se.source = 'faa_master'), FALSE) AS has_faa_master,
             COALESCE(BOOL_OR(se.source = 'faa_dereg'), FALSE) AS has_faa_dereg,
-            COALESCE(BOOL_OR(se.source = 'opensky'), FALSE) AS has_opensky
+            COALESCE(BOOL_OR(se.source = 'opensky'), FALSE) AS has_opensky,
+            MAX(se.occurred_at) FILTER (WHERE se.source = 'faa_master') AS latest_faa_master_at,
+            MAX(se.occurred_at) FILTER (WHERE se.source = 'faa_dereg') AS latest_faa_dereg_at,
+            a.faa_status_code,
+            a.faa_air_worth_date,
+            a.faa_expiration_date,
+            a.opensky_checked_at
         FROM airframes a
         JOIN aircraft_types t ON a.type_id = t.id
         LEFT JOIN operators o ON a.operator_id = o.id
         LEFT JOIN status_events se ON se.airframe_id = a.id
+        {where_clause}
         GROUP BY
             a.id,
             a.icao24_hex,
@@ -521,8 +781,13 @@ def fetch_airframes(conn, *, limit: int | None = None) -> list[dict]:
             a.variant,
             a.last_seen_at,
             t.icao_type_code,
-            o.name
-        ORDER BY a.id
+            o.name,
+            a.faa_status_code,
+            a.faa_air_worth_date,
+            a.faa_expiration_date,
+            a.opensky_checked_at
+        {having_clause}
+        {order_clause}
     """
     with conn.cursor() as cur:
         if limit is not None:
@@ -531,30 +796,47 @@ def fetch_airframes(conn, *, limit: int | None = None) -> list[dict]:
             cur.execute(base_sql)
         rows = cur.fetchall()
 
-    return [
-        {
-            "id": row[0],
-            "icao24_hex": row[1],
-            "registration": row[2],
-            "variant": row[3],
-            "last_seen_at": row[4],
-            "icao_type_code": row[5],
-            "operator_name": row[6],
-            "has_faa_master": row[7],
-            "has_faa_dereg": row[8],
-            "has_opensky": row[9],
-        }
-        for row in rows
-    ]
+        # Fetch FAA MASTER fields once when raw_faa_master exists (avoids LATERAL scans
+        # and stays compatible with core-only production DBs without raw_* tables).
+        faa_by_n: dict[str, tuple[str | None, str | None, str | None]] = {}
+        n_numbers = sorted(
+            {
+                re.sub(r"^N", "", normalize_key(row[2]))
+                for row in rows
+                if row[7] and row[2]
+            }
+        )
+        if n_numbers:
+            cur.execute("SELECT to_regclass('public.raw_faa_master') IS NOT NULL")
+            has_raw_faa_master = bool(cur.fetchone()[0])
+            if has_raw_faa_master:
+                cur.execute(
+                    """
+                    SELECT
+                        UPPER(TRIM(n_number)) AS n_key,
+                        status_code,
+                        air_worth_date,
+                        expiration_date,
+                        last_action_date
+                    FROM raw_faa_master
+                    WHERE UPPER(TRIM(n_number)) = ANY(%s)
+                    ORDER BY last_action_date ASC NULLS FIRST
+                    """,
+                    (n_numbers,),
+                )
+                for n_key, status_code, air_worth_date, expiration_date, _ in cur.fetchall():
+                    faa_by_n[n_key] = (status_code, air_worth_date, expiration_date)
+
+    return [build_airframe_dict(row, faa_by_n) for row in rows]
 
 
 def update_airframe_statuses(
     conn,
-    updates: list[tuple[int, StatusEstimate]],
+    updates: list[tuple],
     *,
     updated_at: datetime,
 ) -> int:
-    """Update ONLY estimated status columns on airframes (never modifies role)."""
+    """Update ONLY estimated status, FAA metadata, and OpenSky check columns (never role)."""
     query = """
         UPDATE airframes
         SET estimated_status = %s,
@@ -562,11 +844,27 @@ def update_airframe_statuses(
             status_source = %s,
             last_seen_at = %s,
             status_updated_at = %s,
-            status_notes = %s
+            status_notes = %s,
+            faa_status_code = CASE WHEN %s THEN %s ELSE faa_status_code END,
+            faa_air_worth_date = CASE WHEN %s THEN %s ELSE faa_air_worth_date END,
+            faa_expiration_date = CASE WHEN %s THEN %s ELSE faa_expiration_date END,
+            opensky_checked_at = COALESCE(%s, opensky_checked_at)
         WHERE id = %s
     """
     with conn.cursor() as cur:
-        for airframe_id, est in updates:
+        for item in updates:
+            if len(item) == 2:
+                airframe_id, est = item
+                persist_faa = None
+                opensky_checked_at = None
+            else:
+                airframe_id, est, persist_faa, opensky_checked_at = item
+
+            has_faa_meta = persist_faa is not None
+            faa_status_code = persist_faa[0] if has_faa_meta else None
+            faa_air_worth_date = persist_faa[1] if has_faa_meta else None
+            faa_expiration_date = persist_faa[2] if has_faa_meta else None
+
             cur.execute(
                 query,
                 (
@@ -576,6 +874,13 @@ def update_airframe_statuses(
                     est.last_seen_at,
                     updated_at,
                     est.status_notes,
+                    has_faa_meta,
+                    faa_status_code,
+                    has_faa_meta,
+                    faa_air_worth_date,
+                    has_faa_meta,
+                    faa_expiration_date,
+                    opensky_checked_at,
                     airframe_id,
                 ),
             )
@@ -592,21 +897,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Compute and print summary counts without committing database writes.",
     )
     parser.add_argument(
+        "--skip-migrations",
+        action="store_true",
+        help="Skip applying migrations/week3_schema_updates.sql (for least-privilege DB roles).",
+    )
+    parser.add_argument(
         "--fetch-opensky",
         action="store_true",
-        help="Fetch recent ADS-B last_seen_at from OpenSky API for airframes with icao24_hex.",
+        help="Fetch recent ADS-B last_seen_at from OpenSky API for eligible airframes.",
     )
     parser.add_argument(
         "--limit",
         type=int,
         default=None,
-        help="Limit number of airframes processed (useful for testing).",
+        help="Limit number of airframes processed (or OpenSky lookups when --fetch-opensky is set).",
     )
     parser.add_argument(
         "--lookback-days",
         type=int,
-        default=30,
-        help="Days to look back when calling OpenSky /api/flights/aircraft (default: 30).",
+        default=2,
+        help="Days to look back when calling OpenSky /api/flights/aircraft (default: 2, capped <48h).",
+    )
+    parser.add_argument(
+        "--request-delay",
+        type=float,
+        default=0.3,
+        help="Seconds to sleep between consecutive OpenSky HTTP requests (default: 0.3).",
     )
     parser.add_argument(
         "--adsb-fresh-days",
@@ -632,37 +948,72 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(1)
 
     try:
-        apply_schema_updates(conn)
+        if not args.skip_migrations:
+            apply_schema_updates(conn)
         n_overrides = upsert_status_overrides(conn, overrides)
-        airframes = fetch_airframes(conn, limit=args.limit)
+
+        if args.fetch_opensky:
+            if args.limit == 0:
+                fetch_limit: int | None = 0
+            elif args.limit is not None:
+                fetch_limit = max(args.limit * 4, args.limit + 500)
+            else:
+                fetch_limit = None
+            airframes = fetch_airframes(conn, limit=fetch_limit, opensky_only=True)
+        else:
+            airframes = fetch_airframes(conn, limit=args.limit, opensky_only=False)
 
         token = get_opensky_bearer_token() if args.fetch_opensky else None
         now = datetime.now(timezone.utc)
         opensky_checked = 0
         opensky_hits = 0
+        opensky_not_found = 0
+        opensky_rate_limited = 0
+        opensky_errors = 0
+        opensky_short_circuited = False
 
-        updates: list[tuple[int, StatusEstimate]] = []
+        updates: list[tuple] = []
         status_counts: Counter[str] = Counter()
         source_counts: Counter[str] = Counter()
 
         for af in airframes:
             candidate = af
-            if (
-                args.fetch_opensky
-                and af.get("icao24_hex")
-                and resolve_override(af, overrides_index) is None
-            ):
-                opensky_checked += 1
-                fetched = fetch_opensky_last_seen(
-                    af["icao24_hex"],
-                    token=token,
-                    lookback_days=args.lookback_days,
-                )
-                if fetched is not None:
-                    opensky_hits += 1
-                    existing = _ensure_utc(af.get("last_seen_at"))
-                    if existing is None or fetched > existing:
-                        candidate = {**af, "last_seen_at": fetched}
+            checked_at: datetime | None = None
+
+            if args.fetch_opensky:
+                if args.limit is not None and opensky_checked >= args.limit:
+                    break
+
+                if resolve_override(af, overrides_index) is None and af.get("icao24_hex"):
+                    if opensky_checked > 0 and args.request_delay > 0:
+                        time.sleep(args.request_delay)
+                    opensky_checked += 1
+                    result = lookup_opensky_with_retry(
+                        af["icao24_hex"],
+                        token=token,
+                        lookback_days=args.lookback_days,
+                    )
+                    if result.status == "hit":
+                        opensky_hits += 1
+                        checked_at = now
+                        existing = _ensure_utc(af.get("last_seen_at"))
+                        if result.last_seen_at is not None and (
+                            existing is None or result.last_seen_at > existing
+                        ):
+                            candidate = {**af, "last_seen_at": result.last_seen_at}
+                    elif result.status == "not_found":
+                        opensky_not_found += 1
+                        checked_at = now
+                    elif result.status == "rate_limited":
+                        opensky_rate_limited += 1
+                        opensky_short_circuited = True
+                        break
+                    elif result.status == "auth_error":
+                        opensky_errors += 1
+                        opensky_short_circuited = True
+                        break
+                    else:
+                        opensky_errors += 1
 
             est = estimate_airframe_status(
                 candidate,
@@ -670,7 +1021,7 @@ def main(argv: list[str] | None = None) -> None:
                 now=now,
                 adsb_fresh_days=args.adsb_fresh_days,
             )
-            updates.append((af["id"], est))
+            updates.append((af["id"], est, af.get("persist_faa"), checked_at))
             status_counts[est.estimated_status] += 1
             source_counts[est.status_source] += 1
 
@@ -683,7 +1034,15 @@ def main(argv: list[str] | None = None) -> None:
         mode = "DRY RUN (rolled back)" if args.dry_run else "COMMITTED"
         print(f"Status estimation {mode}: {len(updates)} airframes, {n_overrides} overrides.")
         if args.fetch_opensky:
-            print(f"OpenSky lookups: checked={opensky_checked}, hits={opensky_hits}.")
+            print(
+                "OpenSky lookups: "
+                f"checked={opensky_checked}, "
+                f"hits={opensky_hits}, "
+                f"not_found={opensky_not_found}, "
+                f"rate_limited={opensky_rate_limited}, "
+                f"errors={opensky_errors}, "
+                f"short_circuited={opensky_short_circuited}."
+            )
         print("By estimated_status:", dict(sorted(status_counts.items())))
         print("By status_source:", dict(sorted(source_counts.items())))
     except Exception as exc:

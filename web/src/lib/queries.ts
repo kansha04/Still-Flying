@@ -1,8 +1,10 @@
-import { sql } from "drizzle-orm";
+import { cache } from "react";
+import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
   COUNTRY_MAP_COORDS,
   deriveRegistryStatus,
+  expandIcaoCodes,
   normalizeCountry,
   type RegistryStatus,
 } from "./format";
@@ -14,6 +16,7 @@ export interface GlobalStats {
   populatedTypes: number;
   totalEvents: number;
   totalTypeMapRows: number;
+  totalStatusOverrides: number;
 }
 
 export interface TypeSummary {
@@ -28,6 +31,12 @@ export interface TypeSummary {
   faaActiveCount: number;
   openskyCount: number;
   deregCount: number;
+  estActiveCount: number;
+  estStoredCount: number;
+  estMuseumCount: number;
+  estRetiredCount: number;
+  estScrappedCount: number;
+  estUnknownCount: number;
 }
 
 export interface DirectAirframeHit {
@@ -39,6 +48,8 @@ export interface DirectAirframeHit {
   typeName: string;
   icaoTypeCode: string | null;
   operatorName: string | null;
+  estimatedStatus: string | null;
+  statusConfidence: string | null;
 }
 
 export interface TypeDetailData {
@@ -93,6 +104,12 @@ export interface AirframeDetailData {
   lastSeenAt: string | null;
   statusUpdatedAt: string | null;
   statusNotes: string | null;
+  statusOverride: {
+    matchScope: string;
+    matchValue: string;
+    sourceUrl: string | null;
+    effectiveDate: string | null;
+  } | null;
   operator: {
     id: number;
     name: string;
@@ -113,7 +130,7 @@ export interface AirframeDetailData {
   registryStatus: RegistryStatus;
 }
 
-export async function getGlobalStats(): Promise<GlobalStats> {
+export const getGlobalStats = cache(async (): Promise<GlobalStats> => {
   const result = await db.execute<{
     total_airframes: string;
     total_operators: string;
@@ -121,6 +138,7 @@ export async function getGlobalStats(): Promise<GlobalStats> {
     populated_types: string;
     total_events: string;
     total_type_map: string;
+    total_status_overrides: string;
   }>(sql`
     SELECT
       (SELECT COUNT(*) FROM airframes)::text AS total_airframes,
@@ -128,7 +146,8 @@ export async function getGlobalStats(): Promise<GlobalStats> {
       (SELECT COUNT(*) FROM aircraft_types)::text AS total_types,
       (SELECT COUNT(DISTINCT type_id) FROM airframes)::text AS populated_types,
       (SELECT COUNT(*) FROM status_events)::text AS total_events,
-      (SELECT COUNT(*) FROM type_map)::text AS total_type_map
+      (SELECT COUNT(*) FROM type_map)::text AS total_type_map,
+      (SELECT COUNT(*) FROM status_overrides)::text AS total_status_overrides
   `);
   const row = result[0];
   return {
@@ -138,10 +157,11 @@ export async function getGlobalStats(): Promise<GlobalStats> {
     populatedTypes: Number(row?.populated_types ?? 0),
     totalEvents: Number(row?.total_events ?? 0),
     totalTypeMapRows: Number(row?.total_type_map ?? 0),
+    totalStatusOverrides: Number(row?.total_status_overrides ?? 0),
   };
-}
+});
 
-export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
+export const getAllTypesWithStats = cache(async (): Promise<TypeSummary[]> => {
   const rows = await db.execute<{
     id: number;
     manufacturer: string;
@@ -154,17 +174,24 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
     faa_active_count: string;
     opensky_count: string;
     dereg_count: string;
+    est_active_count: string;
+    est_stored_count: string;
+    est_museum_count: string;
+    est_retired_count: string;
+    est_scrapped_count: string;
+    est_unknown_count: string;
   }>(sql`
     WITH per_airframe AS (
       SELECT
         a.id,
         a.type_id,
+        a.estimated_status,
         BOOL_OR(se.source = 'faa_master') AS has_master,
         BOOL_OR(se.source = 'opensky') AS has_opensky,
         BOOL_OR(se.source = 'faa_dereg') AS has_dereg
       FROM airframes a
       LEFT JOIN status_events se ON se.airframe_id = a.id
-      GROUP BY a.id, a.type_id
+      GROUP BY a.id, a.type_id, a.estimated_status
     )
     SELECT
       t.id,
@@ -177,7 +204,13 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
       COUNT(p.id)::text AS total_airframes,
       COUNT(p.id) FILTER (WHERE p.has_master)::text AS faa_active_count,
       COUNT(p.id) FILTER (WHERE p.has_opensky)::text AS opensky_count,
-      COUNT(p.id) FILTER (WHERE p.has_dereg AND NOT COALESCE(p.has_master, FALSE))::text AS dereg_count
+      COUNT(p.id) FILTER (WHERE p.has_dereg AND NOT COALESCE(p.has_master, FALSE))::text AS dereg_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'active')::text AS est_active_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'stored')::text AS est_stored_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'museum')::text AS est_museum_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'retired')::text AS est_retired_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'scrapped')::text AS est_scrapped_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'unknown')::text AS est_unknown_count
     FROM aircraft_types t
     LEFT JOIN per_airframe p ON p.type_id = t.id
     GROUP BY t.id, t.manufacturer, t.model, t.variant, t.icao_type_code, t.units_built_text, t.first_flight
@@ -196,8 +229,14 @@ export async function getAllTypesWithStats(): Promise<TypeSummary[]> {
     faaActiveCount: Number(r.faa_active_count),
     openskyCount: Number(r.opensky_count),
     deregCount: Number(r.dereg_count),
+    estActiveCount: Number(r.est_active_count),
+    estStoredCount: Number(r.est_stored_count),
+    estMuseumCount: Number(r.est_museum_count),
+    estRetiredCount: Number(r.est_retired_count),
+    estScrappedCount: Number(r.est_scrapped_count),
+    estUnknownCount: Number(r.est_unknown_count),
   }));
-}
+});
 
 export async function searchDirectAirframes(
   rawQuery: string,
@@ -219,6 +258,8 @@ export async function searchDirectAirframes(
     model: string;
     icao_type_code: string | null;
     operator_name: string | null;
+    estimated_status: string | null;
+    status_confidence: string | null;
   }>(sql`
     SELECT
       a.id,
@@ -229,7 +270,9 @@ export async function searchDirectAirframes(
       t.manufacturer,
       t.model,
       t.icao_type_code,
-      o.name AS operator_name
+      o.name AS operator_name,
+      a.estimated_status,
+      a.status_confidence
     FROM airframes a
     JOIN aircraft_types t ON t.id = a.type_id
     LEFT JOIN operators o ON o.id = a.operator_id
@@ -256,12 +299,14 @@ export async function searchDirectAirframes(
     typeName: `${r.manufacturer} ${r.model}`,
     icaoTypeCode: r.icao_type_code,
     operatorName: r.operator_name,
+    estimatedStatus: r.estimated_status ?? null,
+    statusConfidence: r.status_confidence ?? null,
   }));
 }
 
-export async function getTypeDetail(
+export const getTypeDetail = cache(async (
   typeId: number
-): Promise<TypeDetailData | null> {
+): Promise<TypeDetailData | null> => {
   const summaryRows = await db.execute<{
     id: number;
     manufacturer: string;
@@ -274,18 +319,25 @@ export async function getTypeDetail(
     faa_active_count: string;
     opensky_count: string;
     dereg_count: string;
+    est_active_count: string;
+    est_stored_count: string;
+    est_museum_count: string;
+    est_retired_count: string;
+    est_scrapped_count: string;
+    est_unknown_count: string;
   }>(sql`
     WITH per_airframe AS (
       SELECT
         a.id,
         a.type_id,
+        a.estimated_status,
         BOOL_OR(se.source = 'faa_master') AS has_master,
         BOOL_OR(se.source = 'opensky') AS has_opensky,
         BOOL_OR(se.source = 'faa_dereg') AS has_dereg
       FROM airframes a
       LEFT JOIN status_events se ON se.airframe_id = a.id
       WHERE a.type_id = ${typeId}
-      GROUP BY a.id, a.type_id
+      GROUP BY a.id, a.type_id, a.estimated_status
     )
     SELECT
       t.id,
@@ -298,7 +350,13 @@ export async function getTypeDetail(
       COUNT(p.id)::text AS total_airframes,
       COUNT(p.id) FILTER (WHERE p.has_master)::text AS faa_active_count,
       COUNT(p.id) FILTER (WHERE p.has_opensky)::text AS opensky_count,
-      COUNT(p.id) FILTER (WHERE p.has_dereg AND NOT COALESCE(p.has_master, FALSE))::text AS dereg_count
+      COUNT(p.id) FILTER (WHERE p.has_dereg AND NOT COALESCE(p.has_master, FALSE))::text AS dereg_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'active')::text AS est_active_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'stored')::text AS est_stored_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'museum')::text AS est_museum_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'retired')::text AS est_retired_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'scrapped')::text AS est_scrapped_count,
+      COUNT(p.id) FILTER (WHERE p.estimated_status = 'unknown')::text AS est_unknown_count
     FROM aircraft_types t
     LEFT JOIN per_airframe p ON p.type_id = t.id
     WHERE t.id = ${typeId}
@@ -381,6 +439,12 @@ export async function getTypeDetail(
       faaActiveCount: Number(s.faa_active_count),
       openskyCount: Number(s.opensky_count),
       deregCount: Number(s.dereg_count),
+      estActiveCount: Number(s.est_active_count),
+      estStoredCount: Number(s.est_stored_count),
+      estMuseumCount: Number(s.est_museum_count),
+      estRetiredCount: Number(s.est_retired_count),
+      estScrappedCount: Number(s.est_scrapped_count),
+      estUnknownCount: Number(s.est_unknown_count),
     },
     roles: roleRows.map((r) => ({ role: r.role, count: Number(r.count) })),
     variants: variantRows.map((r) => ({
@@ -398,13 +462,14 @@ export async function getTypeDetail(
     distinctCountryCount: topCountries.length,
     distinctOperatorCount: Number(opCountRows[0]?.count ?? 0),
   };
-}
+});
 
 export async function getTypeAirframes(
   typeId: number,
   options: {
     q?: string;
     status?: string;
+    est?: string;
     role?: string;
     page?: number;
     pageSize?: number;
@@ -417,6 +482,7 @@ export async function getTypeAirframes(
   const q = (options.q ?? "").trim();
   const qPattern = q ? `%${q}%` : "";
   const status = (options.status ?? "all").trim().toLowerCase();
+  const est = (options.est ?? "all").trim().toLowerCase();
   const role = (options.role ?? "all").trim().toLowerCase();
 
   const rows = await db.execute<{
@@ -473,6 +539,11 @@ export async function getTypeAirframes(
           OR (${status} = 'deregistered' AND has_dereg AND NOT has_master AND NOT has_opensky)
         )
         AND (
+          ${est} = 'all'
+          OR (${est} = 'unestimated' AND estimated_status IS NULL)
+          OR estimated_status = ${est}
+        )
+        AND (
           ${qPattern} = ''
           OR COALESCE(registration, '') ILIKE ${qPattern}
           OR COALESCE(serial_number, '') ILIKE ${qPattern}
@@ -484,6 +555,15 @@ export async function getTypeAirframes(
     SELECT *, COUNT(*) OVER()::text AS total_count
     FROM filtered
     ORDER BY
+      CASE estimated_status
+        WHEN 'active' THEN 0
+        WHEN 'stored' THEN 1
+        WHEN 'museum' THEN 2
+        WHEN 'unknown' THEN 3
+        WHEN 'retired' THEN 4
+        WHEN 'scrapped' THEN 5
+        ELSE 6
+      END,
       CASE
         WHEN has_master THEN 0
         WHEN has_opensky THEN 1
@@ -528,9 +608,9 @@ export async function getTypeAirframes(
   };
 }
 
-export async function getAirframeDetail(
+export const getAirframeDetail = cache(async (
   id: number
-): Promise<AirframeDetailData | null> {
+): Promise<AirframeDetailData | null> => {
   const rows = await db.execute<{
     id: number;
     type_id: number;
@@ -612,6 +692,75 @@ export async function getAirframeDetail(
   const hasOpenSky = eventRows.some((e) => e.source === "opensky");
   const hasFaaDereg = eventRows.some((e) => e.source === "faa_dereg");
 
+  let statusOverride: AirframeDetailData["statusOverride"] = null;
+  if (r.status_source === "curated_override") {
+    const clauses: SQL[] = [];
+    const normHex = (r.icao24_hex ?? "").trim().toLowerCase();
+    if (/^[0-9a-f]{6}$/.test(normHex)) {
+      clauses.push(
+        sql`(match_scope = 'icao24_hex' AND match_value = ${normHex})`
+      );
+    }
+    const normReg = (r.registration ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+    if (normReg) {
+      clauses.push(
+        sql`(match_scope = 'registration' AND match_value = ${normReg})`
+      );
+    }
+    const normVariant = (r.variant ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+    if (normVariant) {
+      clauses.push(
+        sql`(match_scope = 'type_variant' AND match_value = ${normVariant})`
+      );
+    }
+    const codes = expandIcaoCodes(r.icao_type_code);
+    if (codes.length > 0) {
+      const codeList = sql.join(
+        codes.map((c) => sql`${c}`),
+        sql`, `
+      );
+      clauses.push(
+        sql`(match_scope = 'type_code' AND match_value IN (${codeList}))`
+      );
+    }
+
+    if (clauses.length > 0) {
+      const whereClause = sql.join(clauses, sql` OR `);
+      const ovRows = await db.execute<{
+        match_scope: string;
+        match_value: string;
+        source_url: string | null;
+        effective_date: string | null;
+      }>(sql`
+        SELECT
+          match_scope,
+          match_value,
+          source_url,
+          effective_date::text AS effective_date
+        FROM status_overrides
+        WHERE ${whereClause}
+        ORDER BY
+          CASE match_scope
+            WHEN 'icao24_hex' THEN 1
+            WHEN 'registration' THEN 2
+            WHEN 'type_variant' THEN 3
+            WHEN 'type_code' THEN 4
+            ELSE 5
+          END
+        LIMIT 1
+      `);
+      const ov = ovRows[0];
+      if (ov) {
+        statusOverride = {
+          matchScope: ov.match_scope,
+          matchValue: ov.match_value,
+          sourceUrl: ov.source_url ?? null,
+          effectiveDate: ov.effective_date ?? null,
+        };
+      }
+    }
+  }
+
   return {
     id: Number(r.id),
     typeId: Number(r.type_id),
@@ -631,6 +780,7 @@ export async function getAirframeDetail(
     lastSeenAt: r.last_seen_at ?? null,
     statusUpdatedAt: r.status_updated_at ?? null,
     statusNotes: r.status_notes ?? null,
+    statusOverride,
     operator: r.op_id
       ? {
           id: Number(r.op_id),
@@ -656,7 +806,7 @@ export async function getAirframeDetail(
       hasFaaDereg,
     }),
   };
-}
+});
 
 export interface ExplorerStation {
   country: string;
