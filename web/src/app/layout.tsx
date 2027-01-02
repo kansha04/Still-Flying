@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
-import { Jost, Radio_Canada_Big, Red_Hat_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { getGlobalStats } from "@/lib/queries";
 
-const jost = Jost({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jost = localFont({
+  src: "./fonts/jost-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
   variable: "--font-jost",
 });
 
-const radioCanada = Radio_Canada_Big({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const radioCanada = localFont({
+  src: "./fonts/radio-canada-big-latin.woff2",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
   variable: "--font-radio-canada",
 });
 
-const redHatMono = Red_Hat_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const redHatMono = localFont({
+  src: "./fonts/red-hat-mono-latin.woff2",
+  weight: "300 700",
+  style: "normal",
+  display: "swap",
   variable: "--font-red-hat-mono",
 });
 
